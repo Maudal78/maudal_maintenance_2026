@@ -1,0 +1,231 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- FORM: aggiunge gerarchia, identificazione, QR e scheda macchina -->
+    <record id="hr_equipment_view_form_hierarchy" model="ir.ui.view">
+        <field name="name">maintenance.equipment.form.hierarchy</field>
+        <field name="model">maintenance.equipment</field>
+        <field name="inherit_id" ref="maintenance.hr_equipment_view_form"/>
+        <field name="arch" type="xml">
+
+            <!-- Smart buttons -->
+            <xpath expr="//div[hasclass('oe_button_box')]" position="inside">
+                <button class="oe_stat_button" type="object"
+                        name="action_view_children" icon="fa-sitemap">
+                    <field name="child_count" widget="statinfo" string="Figli"/>
+                </button>
+                <button class="oe_stat_button" type="object"
+                        name="action_view_parts" icon="fa-cogs">
+                    <field name="part_count" widget="statinfo" string="Parti"/>
+                </button>
+                <button class="oe_stat_button" type="object"
+                        name="action_view_hierarchy_spare_parts" icon="fa-wrench">
+                    <field name="hierarchy_spare_part_count" widget="statinfo"
+                           string="Ricambi usati"/>
+                </button>
+                <button class="oe_stat_button" type="object"
+                        name="action_open_parts_timeline" icon="fa-bar-chart"
+                        string="Timeline"/>
+                <button class="oe_stat_button" type="object"
+                        name="action_view_documents" icon="fa-folder-open">
+                    <field name="document_count" widget="statinfo" string="Documenti"/>
+                </button>
+            </xpath>
+
+            <!-- Blocco gerarchia / identificazione / QR prima del notebook -->
+            <xpath expr="//notebook" position="before">
+                <group>
+                    <group string="Gerarchia" name="hierarchy_group">
+                        <field name="hierarchy_level"/>
+                        <field name="wbs_icon" widget="image" class="oe_avatar"
+                               options="{'size': [64, 64]}"/>
+                        <field name="wbs_icon_name" invisible="1"/>
+                        <button name="action_assign_wbs_icon" type="object"
+                                string="Ricarica icona" class="btn-link"/>
+                        <field name="parent_id"
+                               options="{'no_create_edit': True}"
+                               domain="[('id', '!=', id)]"/>
+                        <field name="complete_name"/>
+                        <field name="child_count" string="Numero figli"/>
+                        <field name="default_child_template_count"/>
+                        <field name="default_structure_generated" invisible="1"/>
+                        <button name="action_open_generate_children_wizard"
+                                type="object"
+                                string="Seleziona / genera organi da categoria"
+                                class="btn-secondary"
+                                icon="fa-sitemap"
+                                invisible="default_child_template_count == 0"/>
+                        <button name="action_open_delete_children_wizard"
+                                type="object"
+                                string="Elimina tutti i figli e sotto-figli"
+                                class="btn-danger"
+                                icon="fa-trash"
+                                invisible="child_count == 0"/>
+                    </group>
+                    <group string="Identificazione" name="ident_group">
+                        <field name="hierarchy_code"/>
+                        <field name="unique_code"/>
+                        <field name="progressive_code"/>
+                        <field name="product_id"
+                               invisible="hierarchy_level != '6'"
+                               required="hierarchy_level == '6'"
+                               context="{'default_is_storable': True, 'default_type': 'consu', 'default_sale_ok': False, 'default_purchase_ok': True}"/>
+                        <field name="product_default_code"
+                               invisible="hierarchy_level != '6'"/>
+                        <field name="product_uom_id"
+                               invisible="hierarchy_level != '6'"/>
+                        <field name="warehouse_id"
+                               invisible="hierarchy_level != '6'"/>
+                        <field name="location_id"
+                               invisible="hierarchy_level != '6'"/>
+                        <field name="qty_available"
+                               invisible="hierarchy_level != '6'"/>
+                        <field name="virtual_available"
+                               invisible="hierarchy_level != '6'"/>
+                        <field name="free_qty"
+                               invisible="hierarchy_level != '6'"/>
+                        <field name="qty_in_location"
+                               invisible="hierarchy_level != '6'"/>
+                        <field name="standard_price"
+                               invisible="hierarchy_level != '6'"/>
+                        <div invisible="hierarchy_level != '6'" class="d-flex flex-wrap gap-1 mt-1">
+                            <button name="action_open_stock_product" type="object"
+                                    string="Apri prodotto" class="btn-link" icon="fa-cube"/>
+                            <button name="action_view_stock_quants" type="object"
+                                    string="Giacenze magazzino" class="btn-link" icon="fa-building"/>
+                            <button name="action_view_stock_moves" type="object"
+                                    string="Movimenti" class="btn-link" icon="fa-exchange"/>
+                        </div>
+                        <field name="qr_display_name" readonly="1"/>
+                        <field name="qr_code_value" readonly="1" widget="url"/>
+                        <field name="qr_code" widget="image" class="oe_avatar"
+                               options="{'size': [120, 120]}"/>
+                        <div class="d-flex flex-wrap gap-1 mt-1">
+                            <button name="action_download_qr_svg" type="object"
+                                    string="Scarica SVG QR" class="btn-secondary" icon="fa-download"/>
+                            <button name="action_open_qr_request_url" type="object"
+                                    string="Apri link richiesta" class="btn-link" icon="fa-external-link"/>
+                            <button name="action_create_maintenance_request" type="object"
+                                    string="Nuova richiesta lavoro" class="btn-primary" icon="fa-wrench"/>
+                        </div>
+                        <field name="qr_code_svg" readonly="1" invisible="1"/>
+                        <field name="label_qr_image" widget="image" class="oe_avatar"
+                               options="{'size': [160, 100]}"
+                               invisible="not label_qr_image"/>
+                        <field name="label_width_mm" invisible="not label_qr_image"/>
+                        <field name="label_height_mm" invisible="not label_qr_image"/>
+                    </group>
+                </group>
+            </xpath>
+
+            <!-- Pagine notebook: scheda macchina + figli -->
+            <xpath expr="//notebook" position="inside">
+                <page string="Scheda Macchina" name="machine_card">
+                    <div class="mb-2 d-flex gap-2 flex-wrap">
+                        <button name="action_open_parts_timeline" type="object"
+                                string="Timeline utilizzi ricambi"
+                                class="btn-primary" icon="fa-line-chart"/>
+                        <button name="action_sync_parts_from_spares" type="object"
+                                string="Sincronizza parti da scarichi"
+                                class="btn-secondary" icon="fa-refresh"
+                                confirm="Aggiungere alla scheda macchina i prodotti già scaricati in manutenzione e non ancora elencati?"/>
+                        <button name="action_view_hierarchy_spare_parts" type="object"
+                                string="Storico scarichi (albero)"
+                                class="btn-link"/>
+                    </div>
+                    <group>
+                        <field name="hierarchy_spare_part_count" string="Scarichi sull'albero"/>
+                        <field name="hierarchy_spare_qty" string="Qta' totale scaricata"/>
+                    </group>
+                    <field name="part_line_ids">
+                        <list editable="bottom">
+                            <field name="product_id"/>
+                            <field name="default_code"/>
+                            <field name="name"/>
+                            <field name="quantity"/>
+                            <field name="product_uom_id"/>
+                            <field name="qty_available"/>
+                            <field name="free_qty" optional="show"/>
+                            <field name="virtual_available" optional="hide"/>
+                            <field name="usage_count" string="Utilizzi"/>
+                            <field name="qty_consumed" string="Consumata"/>
+                            <field name="last_usage_date" string="Ultimo uso"/>
+                            <field name="note"/>
+                        </list>
+                    </field>
+                </page>
+                <page string="Struttura (Figli)" name="hierarchy_children">
+                    <field name="child_ids" context="{'default_parent_id': id}">
+                        <list>
+                            <field name="hierarchy_level"/>
+                            <field name="name"/>
+                            <field name="category_id"/>
+                            <field name="progressive_code"/>
+                            <field name="unique_code"/>
+                            <field name="child_count"/>
+                        </list>
+                    </field>
+                </page>
+                <page string="Documentazione" name="documentation">
+                    <p class="text-muted">
+                        Allega immagini, manuali, disegni e documenti vari relativi all'attrezzatura.
+                    </p>
+                    <field name="document_ids" context="{'default_equipment_id': id}">
+                        <list editable="bottom">
+                            <field name="sequence" widget="handle"/>
+                            <field name="name"/>
+                            <field name="doc_type"/>
+                            <field name="datas" filename="datas_fname" widget="binary"/>
+                            <field name="datas_fname"/>
+                            <field name="note" optional="show"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- SEARCH: filtri per livello / padre e raggruppamenti -->
+    <record id="hr_equipment_view_search_hierarchy" model="ir.ui.view">
+        <field name="name">maintenance.equipment.search.hierarchy</field>
+        <field name="model">maintenance.equipment</field>
+        <field name="inherit_id" ref="maintenance.hr_equipment_view_search"/>
+        <field name="arch" type="xml">
+            <!-- In Odoo 19 <group> in search non ammette expand/string (RNG). -->
+            <field name="owner_user_id" position="after">
+                <field name="parent_id"/>
+                <field name="hierarchy_code"/>
+                <field name="progressive_code"/>
+                <field name="unique_code"/>
+                <field name="hierarchy_level"/>
+            </field>
+            <filter name="inactive" position="before">
+                <separator/>
+                <filter name="lvl_azienda" string="Aziende"
+                        domain="[('hierarchy_level', '=', '0')]"/>
+                <filter name="lvl_stabilimento" string="Stabilimenti"
+                        domain="[('hierarchy_level', '=', '1')]"/>
+                <filter name="lvl_area" string="Aree"
+                        domain="[('hierarchy_level', '=', '2')]"/>
+                <filter name="lvl_asset" string="Asset / Macchinari"
+                        domain="[('hierarchy_level', '=', '3')]"/>
+                <filter name="lvl_organo" string="Organi"
+                        domain="[('hierarchy_level', '=', '4')]"/>
+                <filter name="lvl_particolare" string="Particolari"
+                        domain="[('hierarchy_level', '=', '5')]"/>
+                <filter name="lvl_ricambio" string="Ricambi / Parti"
+                        domain="[('hierarchy_level', '=', '6')]"/>
+                <separator/>
+                <filter name="root_nodes" string="Solo radici"
+                        domain="[('parent_id', '=', False)]"/>
+            </filter>
+            <xpath expr="//search/group" position="inside">
+                <filter name="group_level" string="Livello"
+                        context="{'group_by': 'hierarchy_level'}"/>
+                <filter name="group_parent" string="Padre"
+                        context="{'group_by': 'parent_id'}"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

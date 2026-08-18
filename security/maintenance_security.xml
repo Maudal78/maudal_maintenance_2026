@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="group_maudal_maintenance_user" model="res.groups">
+        <field name="name">Maudal Maintenance User</field>
+        <field name="implied_ids" eval="[(4, ref('maintenance.group_equipment_manager'))]"/>
+    </record>
+</odoo>

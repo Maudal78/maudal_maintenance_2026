@@ -1,0 +1,118 @@
+/* Fallback CSS variables (se il campo hex non è ancora caricato) */
+.o_calendar_renderer {
+    .o_calendar_color_2 {
+        --fc-event-bg-color: #e74c3c !important;
+        --o-event-bg: #e74c3c !important;
+        --fc-event-border-color: #c0392b !important;
+        --fc-event-text-color: #fff !important;
+        background-color: #e74c3c !important;
+        border-color: #c0392b !important;
+        color: #fff !important;
+    }
+    .o_calendar_color_1 {
+        --fc-event-bg-color: #5dade2 !important;
+        --o-event-bg: #5dade2 !important;
+        --fc-event-border-color: #3498db !important;
+        --fc-event-text-color: #fff !important;
+        background-color: #5dade2 !important;
+        border-color: #3498db !important;
+        color: #fff !important;
+    }
+    .o_calendar_color_10 {
+        --fc-event-bg-color: #27ae60 !important;
+        --o-event-bg: #27ae60 !important;
+        --fc-event-border-color: #1e8449 !important;
+        --fc-event-text-color: #fff !important;
+        background-color: #27ae60 !important;
+        border-color: #1e8449 !important;
+        color: #fff !important;
+    }
+    .o_calendar_color_8 {
+        --fc-event-bg-color: #95a5a6 !important;
+        --o-event-bg: #95a5a6 !important;
+        --fc-event-border-color: #7f8c8d !important;
+        --fc-event-text-color: #fff !important;
+        background-color: #95a5a6 !important;
+        border-color: #7f8c8d !important;
+        color: #fff !important;
+    }
+}
+
+/* Tipologie (legenda + KPI) */
+.o_maudal_type_corrective { background: #FF0000; } /* Correttiva — rosso vivace */
+.o_maudal_type_preventive { background: #27ae60; }
+.o_maudal_type_improvement { background: #9b59b6; }
+.o_maudal_type_new_plant { background: #1abc9c; }
+.o_maudal_type_security { background: #E67E22; } /* Sicurezza&Ambiente — arancio */
+.o_maudal_type_legal { background: #F1C40F; } /* Controllo di Legge — giallo */
+
+.o_maudal_state_new { background: #e74c3c; }
+.o_maudal_state_scheduled { background: #5dade2; }
+.o_maudal_state_done { background: #27ae60; }
+.o_maudal_state_closed { background: #95a5a6; }
+
+.o_maudal_calendar_legend {
+    background: #f8faf9;
+}
+.o_maudal_legend_item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    white-space: nowrap;
+}
+.o_maudal_swatch {
+    display: inline-block;
+    width: 0.85rem;
+    height: 0.85rem;
+    border-radius: 2px;
+    border: 1px solid rgba(0, 0, 0, 0.15);
+    flex: 0 0 auto;
+}
+
+.o_maudal_req_icon {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    font-size: 1rem;
+    line-height: 1;
+}
+.o_maudal_icon_plan {
+    color: #0b3d2e;
+}
+.o_maudal_icon_plan .fa-gavel {
+    font-size: 0.85em;
+    margin-left: -2px;
+}
+.o_maudal_icon_corrective {
+    color: #c0392b;
+}
+
+/* Lista: sfondo riga in base allo stato */
+.o_maudal_request_list .o_data_row.text-danger,
+.o_list_view .o_maudal_request_list .o_data_row.text-danger {
+    background-color: rgba(231, 76, 60, 0.14) !important;
+    color: #922b21 !important;
+}
+.o_maudal_request_list .o_data_row.text-info,
+.o_list_view .o_maudal_request_list .o_data_row.text-info {
+    background-color: rgba(93, 173, 226, 0.18) !important;
+    color: #1a5276 !important;
+}
+.o_maudal_request_list .o_data_row.text-success,
+.o_list_view .o_maudal_request_list .o_data_row.text-success {
+    background-color: rgba(39, 174, 96, 0.14) !important;
+    color: #145a32 !important;
+}
+.o_maudal_request_list .o_data_row.text-muted,
+.o_list_view .o_maudal_request_list .o_data_row.text-muted {
+    background-color: rgba(149, 165, 166, 0.18) !important;
+    color: #566573 !important;
+}
+
+.o_maudal_kpi_banner {
+    background: linear-gradient(135deg, #0b3d2e, #27ae60);
+    color: #fff;
+    padding: 0.75rem 1rem;
+    border-radius: 0.35rem;
+    margin-bottom: 0.75rem;
+}

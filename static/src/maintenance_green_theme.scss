@@ -1,0 +1,216 @@
+/* Livrea Manutenzione — verde al posto del viola Odoo di default */
+:root {
+    --maudal-maint-0: #0b3d2e;
+    --maudal-maint-1: #145a32;
+    --maudal-maint-2: #1e8449;
+    --maudal-maint-3: #27ae60;
+    --maudal-maint-4: #58d68d;
+    --maudal-maint-5: #d5f5e3;
+    --maudal-maint-soft: #eafaf1;
+
+    /* Brand Odoo viola → verde manutenzione */
+    --o-brand-odoo: #1e8449;
+    --o-brand-primary: #1e8449;
+    --o-enterprise-color: #1e8449;
+    --o-community-color: #1e8449;
+    --primary: #1e8449;
+    --bs-primary: #1e8449;
+    --bs-primary-rgb: 30, 132, 73;
+    --o-cc1-btn-primary: #1e8449;
+    --o-cc1-bg: #0b3d2e;
+}
+
+/* Navbar globale: verde invece di viola */
+.o_main_navbar {
+    background: linear-gradient(90deg, var(--maudal-maint-0), var(--maudal-maint-2)) !important;
+    border-bottom-color: var(--maudal-maint-1) !important;
+}
+
+.o_main_navbar .o_navbar_apps_menu .dropdown-toggle,
+.o_main_navbar .o_menu_brand,
+.o_main_navbar .o_menu_sections .dropdown-toggle,
+.o_main_navbar .o_nav_entry,
+.o_main_navbar a,
+.o_main_navbar .o_menu_toggle {
+    color: #f0fff4 !important;
+}
+
+.o_main_navbar .o_menu_sections .dropdown-item.active,
+.o_main_navbar .o_nav_entry.active,
+.o_main_navbar .o_menu_brand:hover {
+    background-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+/* Pulsanti / link primari: via dal viola */
+.btn-primary,
+.btn-odoo {
+    --bs-btn-bg: var(--maudal-maint-2);
+    --bs-btn-border-color: var(--maudal-maint-1);
+    --bs-btn-hover-bg: var(--maudal-maint-1);
+    --bs-btn-hover-border-color: var(--maudal-maint-0);
+    --bs-btn-active-bg: var(--maudal-maint-0);
+    --bs-btn-active-border-color: var(--maudal-maint-0);
+    background-color: var(--maudal-maint-2) !important;
+    border-color: var(--maudal-maint-1) !important;
+    color: #fff !important;
+}
+
+.btn-link,
+.text-primary {
+    color: var(--maudal-maint-1) !important;
+}
+
+.o_form_view .o_notebook .nav-link.active,
+.nav-pills .nav-link.active {
+    color: var(--maudal-maint-1) !important;
+    border-bottom-color: var(--maudal-maint-3) !important;
+    background-color: transparent;
+}
+
+/* Switch / checkbox accent */
+.form-check-input:checked {
+    background-color: var(--maudal-maint-2) !important;
+    border-color: var(--maudal-maint-1) !important;
+}
+
+/* App switcher: accento verde */
+.o_app[data-menu-xmlid*="maintenance"],
+.o_app[data-menu-xmlid="maintenance.menu_maintenance_title"] {
+    --o-app-color: var(--maudal-maint-2);
+}
+
+.o_app[data-menu-xmlid*="maintenance"] .o_caption {
+    color: var(--maudal-maint-1);
+}
+
+/* Badge / tag viola tipici → verde */
+.o_tag.o_tag_color_1,
+.o_tag.o_tag_color_2,
+.o_kanban_color_1,
+.o_kanban_color_2,
+.oe_kanban_color_1,
+.oe_kanban_color_2 {
+    background-color: var(--maudal-maint-5) !important;
+    color: var(--maudal-maint-0) !important;
+    border-color: var(--maudal-maint-3) !important;
+}
+
+/* Progress / focus ring */
+:focus-visible {
+    outline-color: var(--maudal-maint-3);
+}
+
+.o_searchview .o_searchview_facet {
+    border-color: var(--maudal-maint-3);
+}
+
+.o_searchview .o_searchview_facet .o_facet_values {
+    background: var(--maudal-maint-soft);
+}
+
+/* Pulsanti form manutenzione / WBS */
+.o_form_view[data-model-name="maintenance.equipment"] .btn-primary,
+.o_form_view[data-model-name="maintenance.request"] .btn-primary,
+.o_form_view[data-model-name="maintenance.equipment.category"] .btn-primary,
+.o_form_view[data-model-name="equipment.qr.label.wizard"] .btn-primary,
+.o_form_view[data-model-name="equipment.floor.plan"] .btn-primary {
+    background-color: var(--maudal-maint-2) !important;
+    border-color: var(--maudal-maint-1) !important;
+}
+
+.o_form_view[data-model-name="maintenance.equipment"] .o_notebook .nav-link.active,
+.o_form_view[data-model-name="maintenance.request"] .o_notebook .nav-link.active {
+    color: var(--maudal-maint-1) !important;
+    border-bottom-color: var(--maudal-maint-3) !important;
+}
+
+/* Banner / header WBS */
+.o_maudal_maint_banner {
+    background: linear-gradient(135deg, var(--maudal-maint-0), var(--maudal-maint-3));
+    color: #fff;
+    padding: 0.75rem 1rem;
+    border-radius: 0.35rem;
+    margin-bottom: 0.75rem;
+}
+
+/* Hierarchy cards: default verde (override viola web_hierarchy) */
+.o_hierarchy_renderer .o_hierarchy_node,
+.o_hierarchy_view .o_hierarchy_node {
+    background: var(--maudal-maint-soft) !important;
+    border-color: var(--maudal-maint-3) !important;
+    border-radius: 0.4rem !important;
+}
+
+.o_hierarchy_renderer .o_hierarchy_node_body.o_maudal_wbs_card,
+.o_hierarchy_view .o_maudal_wbs_card {
+    min-height: 100%;
+    border-radius: 0.35rem;
+    padding: 0.45rem 0.55rem;
+}
+
+.o_hierarchy_renderer .o_hierarchy_hover_button,
+.o_hierarchy_view .btn-primary {
+    background-color: var(--maudal-maint-2) !important;
+    border-color: var(--maudal-maint-1) !important;
+}
+
+/* Linee / connettori gerarchia */
+.o_hierarchy_renderer .o_hierarchy_parent_dashed_line,
+.o_hierarchy_renderer .o_hierarchy_horizontal_line,
+.o_hierarchy_renderer .o_hierarchy_vertical_line {
+    border-color: var(--maudal-maint-3) !important;
+    background-color: var(--maudal-maint-3) !important;
+}
+
+.o_maudal_floor_plan_canvas {
+    position: relative;
+    display: inline-block;
+    max-width: 100%;
+    border: 2px solid var(--maudal-maint-2);
+    border-radius: 4px;
+    background: var(--maudal-maint-soft);
+}
+
+.o_maudal_floor_plan_canvas img.o_maudal_floor_bg {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    user-select: none;
+    pointer-events: none;
+}
+
+.o_maudal_hotspot {
+    position: absolute;
+    border: 2px solid var(--maudal-maint-3);
+    background: rgba(39, 174, 96, 0.28);
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background 0.15s ease, box-shadow 0.15s ease;
+}
+
+.o_maudal_hotspot:hover {
+    background: rgba(39, 174, 96, 0.5);
+    box-shadow: 0 0 0 3px rgba(30, 132, 73, 0.35);
+}
+
+.o_maudal_hotspot_label {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--maudal-maint-0);
+    text-shadow: 0 0 3px #fff;
+    pointer-events: none;
+    white-space: nowrap;
+    max-width: 90%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Swatch colore in impostazioni: sincronizza bg dal color widget vicino */
+.o_list_view .o_field_color,
+.o_form_view .o_field_color {
+    min-width: 2rem;
+}

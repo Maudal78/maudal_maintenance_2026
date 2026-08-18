@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Rimuove menu operativo e popup/todo di installazione legacy -->
+    <delete model="ir.ui.menu" id="menu_maudal_data_bundle"/>
+    <delete model="ir.actions.todo" id="todo_maudal_data_install"/>
+
+    <!-- Opzione nella scheda Apps → info modulo (nessun popup) -->
+    <record id="view_module_form_maudal_load_data" model="ir.ui.view">
+        <field name="name">ir.module.module.form.maudal.load.data</field>
+        <field name="model">ir.module.module</field>
+        <field name="inherit_id" ref="base.module_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="inside">
+                <group string="Dati storici Maudal"
+                       invisible="not maudal_show_data_load"
+                       col="1">
+                    <field name="maudal_show_data_load" invisible="1"/>
+                    <field name="maudal_data_already_loaded" invisible="1"/>
+                    <div class="text-muted" colspan="2">
+                        Snapshot incluso nel modulo (WBS/asset, richieste, piani, budget,
+                        impostazioni). Dopo il carico vengono ricostruiti i KPI di tutte
+                        le settimane passate.
+                    </div>
+                    <div invisible="not maudal_data_already_loaded" class="text-success" colspan="2">
+                        I dati storici risultano già stati caricati almeno una volta.
+                        Puoi rieseguire il carico per aggiornare/allineare lo snapshot.
+                    </div>
+                    <button name="action_maudal_load_all_data"
+                            type="object"
+                            string="Carica tutti i dati ad oggi"
+                            class="btn-primary"
+                            icon="fa-database"
+                            confirm="Confermi il carico di WBS, richieste, budget, impostazioni e la ricostruzione KPI settimane?"
+                            colspan="2"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

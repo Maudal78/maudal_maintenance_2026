@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_equipment_qr_label_wizard_form" model="ir.ui.view">
+        <field name="name">equipment.qr.label.wizard.form</field>
+        <field name="model">equipment.qr.label.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Genera QR / etichette">
+                <div class="o_maudal_maint_banner">
+                    Generazione massiva QR code e etichette attrezzature
+                </div>
+                <group>
+                    <group string="Selezione attrezzature">
+                        <field name="selection_mode" widget="radio"/>
+                        <field name="hierarchy_level"
+                               invisible="selection_mode != 'level'"
+                               required="selection_mode == 'level'"/>
+                        <field name="category_ids" widget="many2many_tags"
+                               invisible="selection_mode != 'category'"/>
+                        <field name="parent_id"
+                               invisible="selection_mode != 'parent'"/>
+                        <field name="equipment_ids" widget="many2many_tags"
+                               invisible="selection_mode != 'manual'"/>
+                        <field name="preview_count"/>
+                    </group>
+                    <group string="Formato etichetta (mm)">
+                        <field name="label_width_mm"/>
+                        <field name="label_height_mm"/>
+                        <field name="margin_mm"/>
+                        <field name="print_position"/>
+                    </group>
+                </group>
+                <group string="Contenuto">
+                    <field name="content_mode" widget="radio"/>
+                    <field name="label_icon"
+                           invisible="content_mode == 'qr_only'"/>
+                    <field name="use_equipment_wbs_icon"
+                           invisible="content_mode == 'qr_only'"/>
+                    <field name="include_name"/>
+                    <field name="include_code"/>
+                    <field name="include_description"/>
+                    <field name="regenerate_qr"/>
+                </group>
+                <footer>
+                    <button name="action_generate" type="object"
+                            string="Genera e stampa" class="btn-primary"
+                            confirm="Generare le etichette per le attrezzature selezionate?"/>
+                    <button string="Annulla" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_equipment_qr_label_wizard" model="ir.actions.act_window">
+        <field name="name">Genera QR / Etichette</field>
+        <field name="res_model">equipment.qr.label.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="menu_equipment_qr_labels"
+              name="Genera QR / Etichette"
+              parent="maintenance.menu_maintenance_title"
+              action="action_equipment_qr_label_wizard"
+              sequence="5"/>
+</odoo>

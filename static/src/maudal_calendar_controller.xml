@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="maudal_maintenance_industry.CalendarController" t-inherit="web.CalendarController" t-inherit-mode="primary">
+        <xpath expr="//div[hasclass('o_calendar_header')]" position="after">
+            <div class="o_maudal_calendar_legend border-bottom px-3 py-2 d-print-none">
+                <div class="d-flex flex-wrap align-items-center gap-3 small">
+                    <span class="fw-bold text-muted me-1">Stato:</span>
+                    <span class="o_maudal_legend_item"><span class="o_maudal_swatch o_maudal_state_new"/> Da fare (Nuova)</span>
+                    <span class="o_maudal_legend_item"><span class="o_maudal_swatch o_maudal_state_scheduled"/> Programmata</span>
+                    <span class="o_maudal_legend_item"><span class="o_maudal_swatch o_maudal_state_done"/> Fatta (Eseguita)</span>
+                    <span class="o_maudal_legend_item"><span class="o_maudal_swatch o_maudal_state_closed"/> Chiusa</span>
+                    <span class="vr mx-1 d-none d-md-inline"/>
+                    <span class="fw-bold text-muted me-1">Tipologia / icona:</span>
+                    <span class="o_maudal_legend_item"><span class="o_maudal_swatch o_maudal_type_corrective"/> Correttiva</span>
+                    <span class="o_maudal_legend_item"><span class="o_maudal_swatch o_maudal_type_preventive"/> Preventiva</span>
+                    <span class="o_maudal_legend_item"><span class="o_maudal_swatch o_maudal_type_improvement"/> Migliorativa</span>
+                    <span class="o_maudal_legend_item"><span class="o_maudal_swatch o_maudal_type_new_plant"/> Nuovo Impianto</span>
+                    <span class="o_maudal_legend_item"><span class="o_maudal_swatch o_maudal_type_security"/> Sicurezza&amp;Ambiente</span>
+                    <span class="o_maudal_legend_item"><span class="o_maudal_swatch o_maudal_type_legal"/> Controllo di Legge</span>
+                    <span class="vr mx-1 d-none d-md-inline"/>
+                    <span class="o_maudal_legend_item" title="Richiesta da piano programmato">
+                        <i class="fa fa-wrench"/><i class="fa fa-gavel"/> Piano programmato
+                    </span>
+                    <span class="o_maudal_legend_item text-danger" title="Correttiva / guasto">
+                        <i class="fa fa-exclamation-triangle"/> Correttiva / Guasto
+                    </span>
+                </div>
+                <div class="text-muted mt-1" style="font-size: 0.75rem;">
+                    Gli eventi e le righe lista usano il colore dello <b>stato</b>:
+                    rosso=da fare, azzurro=programmata, verde=fatta, grigio=chiusa.
+                    Durata multi-giorno/ora da inizio–fine (vista giorno/settimana consigliata).
+                </div>
+            </div>
+        </xpath>
+    </t>
+</templates>

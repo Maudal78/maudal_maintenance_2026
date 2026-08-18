@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Aggiorna sempre i 4 stati Maudal -->
+    <record id="stage_maudal_nuova" model="maintenance.stage">
+        <field name="name">Nuova</field>
+        <field name="sequence">1</field>
+        <field name="fold" eval="False"/>
+        <field name="done" eval="False"/>
+    </record>
+    <record id="stage_maudal_programmata" model="maintenance.stage">
+        <field name="name">Programmata</field>
+        <field name="sequence">2</field>
+        <field name="fold" eval="False"/>
+        <field name="done" eval="False"/>
+    </record>
+    <record id="stage_maudal_eseguita" model="maintenance.stage">
+        <field name="name">Eseguita</field>
+        <field name="sequence">3</field>
+        <field name="fold" eval="False"/>
+        <field name="done" eval="True"/>
+    </record>
+    <record id="stage_maudal_chiusa" model="maintenance.stage">
+        <field name="name">Chiusa</field>
+        <field name="sequence">4</field>
+        <field name="fold" eval="True"/>
+        <field name="done" eval="True"/>
+    </record>
+</odoo>

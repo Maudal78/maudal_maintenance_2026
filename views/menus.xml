@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_maudal_maint_root"
+              name="Manutenzione Industry"
+              parent="maintenance.menu_maintenance_title"
+              sequence="3"/>
+
+    <menuitem id="menu_maudal_calendar"
+              name="Calendario richieste"
+              parent="menu_maudal_maint_root"
+              action="action_maintenance_request_calendar"
+              sequence="1"/>
+
+    <menuitem id="menu_maudal_plans"
+              name="Piani di manutenzione"
+              parent="menu_maudal_maint_root"
+              action="action_maintenance_plan"
+              sequence="2"/>
+
+    <menuitem id="menu_maudal_spare_parts"
+              name="Ricambi utilizzati"
+              parent="menu_maudal_maint_root"
+              action="action_maintenance_spare_part"
+              sequence="3"/>
+
+    <menuitem id="menu_maudal_print_assignment"
+              name="Stampa assegnazione (giorno)"
+              parent="menu_maudal_maint_root"
+              action="action_maintenance_request_print_wizard"
+              sequence="4"/>
+
+    <menuitem id="menu_maudal_print_assignment_week"
+              name="Stampa assegnazione (settimana)"
+              parent="menu_maudal_maint_root"
+              action="action_maintenance_request_print_wizard_week"
+              sequence="5"/>
+
+    <menuitem id="menu_maudal_kpi_root"
+              name="KPI Manutenzione"
+              parent="maintenance.menu_maintenance_title"
+              sequence="4"/>
+
+    <menuitem id="menu_maudal_kpi_typology"
+              name="KPI Tipologie / Settimana"
+              parent="menu_maudal_kpi_root"
+              action="action_maintenance_kpi_typology"
+              sequence="1"/>
+
+    <menuitem id="menu_maudal_kpi_weeks"
+              name="Snapshot settimane"
+              parent="menu_maudal_kpi_root"
+              action="action_maintenance_kpi_week"
+              sequence="2"/>
+
+    <menuitem id="menu_maudal_kpi_asset_cost"
+              name="KPI Spese ricambi / Macchinario"
+              parent="menu_maudal_kpi_root"
+              action="action_maintenance_kpi_asset_cost"
+              sequence="3"/>
+
+    <menuitem id="menu_maudal_spare_config"
+              name="Ricambi"
+              parent="maintenance.menu_maintenance_config"
+              sequence="25"/>
+
+    <menuitem id="menu_maudal_spare_all"
+              name="Tutti i ricambi"
+              parent="menu_maudal_spare_config"
+              action="action_maintenance_spare_part"
+              sequence="1"/>
+</odoo>

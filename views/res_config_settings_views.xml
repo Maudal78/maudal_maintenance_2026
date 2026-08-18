@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_maudal_maint" model="ir.ui.view">
+        <field name="name">res.config.settings.maudal.maintenance</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app string="Maudal Maintenance" name="maudal_maintenance_industry">
+                    <block title="Notifiche scarico ricambi">
+                        <setting string="Mail allo scarico ricambio">
+                            <field name="notify_spare_consume"/>
+                            <div class="text-muted">
+                                Invia email a fino a 3 utenti selezionati quando un ricambio viene scaricato.
+                            </div>
+                            <div invisible="not notify_spare_consume">
+                                <field name="spare_notify_user_ids" widget="many2many_tags"/>
+                            </div>
+                        </setting>
+                    </block>
+                    <block title="Report settimanale">
+                        <setting string="Destinatari report richieste">
+                            <field name="weekly_report_user_ids" widget="many2many_tags"/>
+                            <div class="text-muted">
+                                Oltre all'amministratore, questi utenti ricevono il report settimanale.
+                            </div>
+                        </setting>
+                    </block>
+                    <block title="Suggerimenti AI (Ollama / DeepSeek)">
+                        <setting string="Abilita Ollama">
+                            <field name="ollama_enabled"/>
+                            <div class="text-muted">
+                                Confronta la richiesta corrente con lo storico (descrizione, note,
+                                commenti chatter, ricambi) e chiede a Ollama suggerimenti operativi.
+                            </div>
+                        </setting>
+                        <setting string="Server e modello" invisible="not ollama_enabled">
+                            <div class="content-group">
+                                <div class="row mt16">
+                                    <label for="ollama_url" class="col-lg-3"/>
+                                    <field name="ollama_url" class="col-lg-9"/>
+                                </div>
+                                <div class="row mt8">
+                                    <label for="ollama_model" class="col-lg-3"/>
+                                    <field name="ollama_model" class="col-lg-9"
+                                            placeholder="deepseek-v4-flash"/>
+                                </div>
+                                <div class="row mt8">
+                                    <label for="ollama_timeout" class="col-lg-3"/>
+                                    <field name="ollama_timeout" class="col-lg-3"/>
+                                    <label for="ollama_similar_limit" class="col-lg-3"/>
+                                    <field name="ollama_similar_limit" class="col-lg-3"/>
+                                </div>
+                                <div class="row mt8">
+                                    <label for="ollama_auto_enabled" class="col-lg-3"/>
+                                    <field name="ollama_auto_enabled" class="col-lg-3"/>
+                                    <label for="ollama_auto_batch" class="col-lg-3"/>
+                                    <field name="ollama_auto_batch" class="col-lg-3"/>
+                                </div>
+                                <div class="row mt8">
+                                    <label for="ollama_night_start" class="col-lg-3"/>
+                                    <field name="ollama_night_start" class="col-lg-3"/>
+                                    <label for="ollama_night_end" class="col-lg-3"/>
+                                    <field name="ollama_night_end" class="col-lg-3"/>
+                                </div>
+                                <div class="row mt8">
+                                    <label for="ollama_idle_minutes" class="col-lg-3"/>
+                                    <field name="ollama_idle_minutes" class="col-lg-3"/>
+                                </div>
+                                <div class="text-muted mt8">
+                                    Prefill automatico: solo di notte (es. 22–6) oppure se non
+                                    ci sono modifiche alle richieste da N minuti (idle).
+                                    Batch = quante OD elaborare per esecuzione del cron orario.
+                                </div>
+                                <div class="mt8">
+                                    <button name="action_test_ollama" type="object"
+                                            string="Test connessione Ollama"
+                                            class="btn-secondary" icon="fa-plug"/>
+                                </div>
+                                <div class="text-muted mt8">
+                                    Locale tipico: http://127.0.0.1:11434 — modello es.
+                                    deepseek-v4-flash oppure frob/deepseek-v4-flash.
+                                    Cloud Ollama: deepseek-v4-flash:cloud (richiede account/cloud).
+                                    DeepSeek-V4-Flash full e molto pesante in locale: usa una
+                                    quantizzazione adatta alla tua GPU/RAM.
+                                </div>
+                            </div>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+</odoo>

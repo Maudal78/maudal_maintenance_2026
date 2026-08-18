@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- placeholder report (email body built in Python) -->
+    <template id="report_weekly_requests_doc">
+        <t t-call="web.html_container">
+            <div class="page">
+                <h2>Report settimanale richieste</h2>
+                <p>Generato automaticamente dal modulo Maudal Maintenance Industry.</p>
+            </div>
+        </t>
+    </template>
+</odoo>

@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_maintenance_spare_part_list" model="ir.ui.view">
+        <field name="name">maintenance.spare.part.list</field>
+        <field name="model">maintenance.spare.part</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="request_id"/>
+                <field name="equipment_id"/>
+                <field name="product_id"/>
+                <field name="quantity"/>
+                <field name="available_qty"/>
+                <field name="location_id"/>
+                <field name="unit_cost"/>
+                <field name="total_cost"/>
+                <field name="state" widget="badge"/>
+                <field name="date_done"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_maintenance_spare_part_form" model="ir.ui.view">
+        <field name="name">maintenance.spare.part.form</field>
+        <field name="model">maintenance.spare.part</field>
+        <field name="arch" type="xml">
+            <form string="Ricambio">
+                <header>
+                    <button name="action_confirm" type="object" string="Conferma" class="btn-secondary"
+                            invisible="state != 'draft'"/>
+                    <button name="action_done" type="object" string="Scarica da magazzino" class="btn-primary"
+                            invisible="state not in ('draft', 'confirmed')"
+                            confirm="Confermi lo scarico da magazzino?"/>
+                    <button name="action_cancel" type="object" string="Annulla" invisible="state in ('done', 'cancelled')"/>
+                    <button name="action_draft" type="object" string="Riporta bozza" invisible="state != 'cancelled'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="request_id"/>
+                            <field name="equipment_id"/>
+                            <field name="product_id"/>
+                            <field name="quantity"/>
+                            <field name="product_uom_id"/>
+                        </group>
+                        <group>
+                            <field name="location_id"/>
+                            <field name="available_qty"/>
+                            <field name="unit_cost"/>
+                            <field name="total_cost"/>
+                            <field name="notify_on_consume"/>
+                            <field name="picking_id"/>
+                            <field name="date_planned"/>
+                            <field name="date_done"/>
+                        </group>
+                    </group>
+                    <field name="note"/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_maintenance_spare_part" model="ir.actions.act_window">
+        <field name="name">Ricambi utilizzati</field>
+        <field name="res_model">maintenance.spare.part</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

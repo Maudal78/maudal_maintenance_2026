@@ -1,0 +1,9 @@
+codice;nome;livello;padre;categoria
+DEMO-0;Azienda Demo;0;;Azienda
+DEMO-1;Stabilimento Demo Nord;1;DEMO-0;Stabilimento
+DEMO-2;Area Produzione;2;DEMO-1;Area
+DEMO-3-L01;Linea produzione 01;3;DEMO-2;Linea produzione
+DEMO-4-UA;Unita processo A;4;DEMO-3-L01;Unita processo
+DEMO-5-MOT;Gruppo motore-riduttore;5;DEMO-4-UA;Organo
+DEMO-6-CUSC;Cuscinetto dimostrativo;6;DEMO-5-MOT;Ricambio
+DEMO-3-AIR;Centrale aria compressa;3;DEMO-2;Utilities

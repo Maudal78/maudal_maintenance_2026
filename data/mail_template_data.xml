@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="mail_template_spare_consume" model="mail.template">
+        <field name="name">Notifica scarico ricambio</field>
+        <field name="model_id" ref="model_maintenance_spare_part"/>
+        <field name="subject">Scarico ricambio: {{ object.product_id.display_name }}</field>
+        <field name="body_html" type="html">
+            <div>
+                <p>È stato scaricato un ricambio dal magazzino.</p>
+                <ul>
+                    <li>Prodotto: <t t-out="object.product_id.display_name"/></li>
+                    <li>Quantità: <t t-out="object.quantity"/></li>
+                    <li>Magazzino: <t t-out="object.location_id.display_name"/></li>
+                    <li>Attrezzatura: <t t-out="object.equipment_id.display_name"/></li>
+                    <li>Richiesta: <t t-out="object.request_id.name"/></li>
+                    <li>Costo: <t t-out="object.total_cost"/></li>
+                </ul>
+            </div>
+        </field>
+    </record>
+
+    <record id="mail_template_weekly_requests" model="mail.template">
+        <field name="name">Report settimanale richieste</field>
+        <field name="model_id" ref="maintenance.model_maintenance_request"/>
+        <field name="subject">Report settimanale richieste manutenzione</field>
+        <field name="body_html" type="html">
+            <div>
+                <p>Report settimanale richieste di lavoro manutenzione.</p>
+            </div>
+        </field>
+    </record>
+</odoo>

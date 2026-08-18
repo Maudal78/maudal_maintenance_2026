@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- FORM dedicato: struttura figli di default -->
+    <record id="view_equipment_category_structure_form" model="ir.ui.view">
+        <field name="name">maintenance.equipment.category.structure.form</field>
+        <field name="model">maintenance.equipment.category</field>
+        <field name="priority">1</field>
+        <field name="arch" type="xml">
+            <form string="Struttura Organi Categoria">
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" string="Categoria attrezzatura"/>
+                        <h1><field name="name" placeholder="es. Area Produzione, Trafile, Packaging"/></h1>
+                    </div>
+                    <group>
+                        <group string="Categoria">
+                            <field name="hierarchy_level"/>
+                            <field name="wbs_icon" widget="image" class="oe_avatar"
+                                   options="{'size': [64, 64]}"/>
+                            <field name="wbs_icon_name"/>
+                            <button name="action_assign_wbs_icon" type="object"
+                                    string="Assegna icona automatica" class="btn-secondary"/>
+                            <field name="technician_user_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group string="Colore scheda gerarchia">
+                            <field name="wbs_card_palette"/>
+                            <field name="wbs_card_color" widget="color"/>
+                            <field name="default_child_count" string="Organi previsti"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Organi / Figli di default" name="default_children">
+                            <p class="text-muted">
+                                Elenca gli organi (o sotto-attrezzature) da creare automaticamente
+                                quando salvi una nuova attrezzatura di questa categoria.
+                                Assegna a ogni riga una <strong>categoria del figlio</strong>:
+                                se quella categoria ha a sua volta organi di default,
+                                verranno creati anche i sotto-figli (ricorsivo).
+                            </p>
+                            <field name="default_child_ids" context="{'default_parent_category_id': id}">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="name" string="Nome organo / figlio"/>
+                                    <field name="child_category_id" string="Categoria del figlio"/>
+                                    <field name="hierarchy_level"/>
+                                    <field name="code_suffix" string="Suffisso codice"/>
+                                    <field name="product_id" optional="hide"/>
+                                    <field name="nested_child_count" string="Sotto-figli"/>
+                                    <field name="note" optional="hide"/>
+                                </list>
+                                <form string="Organo di default">
+                                    <group>
+                                        <group>
+                                            <field name="name"/>
+                                            <field name="child_category_id"/>
+                                            <field name="hierarchy_level"/>
+                                        </group>
+                                        <group>
+                                            <field name="sequence"/>
+                                            <field name="code_suffix"/>
+                                            <field name="product_id"
+                                                   invisible="hierarchy_level != '6'"/>
+                                            <field name="note"/>
+                                        </group>
+                                    </group>
+                                    <separator string="Sotto-figli previsti dalla categoria selezionata"/>
+                                    <field name="nested_child_ids" readonly="1">
+                                        <list>
+                                            <field name="sequence"/>
+                                            <field name="name"/>
+                                            <field name="child_category_id"/>
+                                            <field name="hierarchy_level"/>
+                                        </list>
+                                    </field>
+                                </form>
+                            </field>
+                        </page>
+                        <page string="Anteprima albero" name="preview">
+                            <field name="default_structure_preview" nolabel="1"/>
+                        </page>
+                        <page string="Note" name="note">
+                            <field name="note"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_equipment_category_structure_list" model="ir.ui.view">
+        <field name="name">maintenance.equipment.category.structure.list</field>
+        <field name="model">maintenance.equipment.category</field>
+        <field name="priority">1</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="hierarchy_level"/>
+                <field name="wbs_card_color" widget="color" string="Colore"/>
+                <field name="default_child_count" string="Figli default"/>
+                <field name="technician_user_id" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_equipment_category_structure_search" model="ir.ui.view">
+        <field name="name">maintenance.equipment.category.structure.search</field>
+        <field name="model">maintenance.equipment.category</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <filter name="with_structure" string="Con struttura default"
+                        domain="[('default_child_count', '&gt;', 0)]"/>
+                <group>
+                    <filter name="group_level" string="Livello"
+                            context="{'group_by': 'hierarchy_level'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_equipment_category_structure" model="ir.actions.act_window">
+        <field name="name">Strutture Organi per Categoria</field>
+        <field name="res_model">maintenance.equipment.category</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_equipment_category_structure_search"/>
+        <field name="context">{}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Definisci la struttura organi di una categoria
+            </p>
+            <p>
+                Per ogni categoria attrezzatura indica i figli (organi) e, se serve,
+                i sotto-figli tramite la categoria del figlio.
+                Quando salvi una nuova attrezzatura con quella categoria, i figli
+                vengono creati automaticamente.
+            </p>
+        </field>
+    </record>
+
+    <record id="action_equipment_category_structure_view_list" model="ir.actions.act_window.view">
+        <field name="sequence" eval="1"/>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_equipment_category_structure_list"/>
+        <field name="act_window_id" ref="action_equipment_category_structure"/>
+    </record>
+
+    <record id="action_equipment_category_structure_view_form" model="ir.actions.act_window.view">
+        <field name="sequence" eval="2"/>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_equipment_category_structure_form"/>
+        <field name="act_window_id" ref="action_equipment_category_structure"/>
+    </record>
+
+    <!-- Menu dedicato in alto sotto Manutenzione -->
+    <menuitem id="menu_equipment_category_structure"
+              name="Strutture Organi Categorie"
+              parent="maintenance.menu_maintenance_title"
+              action="action_equipment_category_structure"
+              sequence="1"/>
+
+    <!-- Eredita anche la form standard categoria -->
+    <record id="hr_equipment_category_view_form_structure" model="ir.ui.view">
+        <field name="name">maintenance.equipment.category.form.structure</field>
+        <field name="model">maintenance.equipment.category</field>
+        <field name="inherit_id" ref="maintenance.hr_equipment_category_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="inside">
+                <group string="Gerarchia e struttura default" name="hierarchy_structure">
+                    <field name="hierarchy_level"/>
+                    <field name="wbs_card_palette"/>
+                    <field name="wbs_card_color" widget="color"/>
+                    <field name="default_child_count"/>
+                </group>
+                <notebook>
+                    <page string="Figli di default" name="default_children">
+                        <field name="default_child_ids">
+                            <list editable="bottom">
+                                <field name="sequence" widget="handle"/>
+                                <field name="name"/>
+                                <field name="child_category_id"/>
+                                <field name="hierarchy_level"/>
+                                <field name="code_suffix"/>
+                                <field name="nested_child_count" string="Nipoti"/>
+                            </list>
+                        </field>
+                    </page>
+                </notebook>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

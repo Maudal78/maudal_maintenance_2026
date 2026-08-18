@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="maudal_maintenance_industry.PartsTimelineAction">
+        <div class="o_asset_parts_timeline h-100 d-flex flex-column">
+            <div class="o_apt_toolbar border-bottom px-3 py-2 d-flex flex-wrap align-items-center gap-3">
+                <div class="fw-bold fs-4 me-auto" t-esc="title"/>
+                <label class="d-flex align-items-center gap-2 mb-0">
+                    <span>Scala</span>
+                    <select class="form-select form-select-sm w-auto"
+                            t-att-value="state.scale"
+                            t-on-change="onScaleChange">
+                        <option value="linear">Lineare (spazi proporzionali al tempo)</option>
+                        <option value="logarithmic">Logaritmica</option>
+                    </select>
+                </label>
+                <label class="d-flex align-items-center gap-2 mb-0">
+                    <input type="checkbox" class="form-check-input"
+                           t-att-checked="state.includeChildren"
+                           t-on-change="onChildrenToggle"/>
+                    <span>Includi figli gerarchia</span>
+                </label>
+                <button class="btn btn-secondary btn-sm" t-on-click="loadData">Aggiorna</button>
+            </div>
+
+            <div class="o_apt_body flex-grow-1 overflow-auto p-3">
+                <t t-if="state.loading">
+                    <div class="text-muted">Caricamento timeline…</div>
+                </t>
+                <t t-elif="state.data.message and !(state.data.events and state.data.events.length)">
+                    <div class="alert alert-info" t-esc="state.data.message"/>
+                </t>
+                <t t-else="">
+                    <div class="o_apt_axis mb-3">
+                        <div class="o_apt_axis_line"/>
+                        <t t-foreach="axisTicks" t-as="tick" t-key="tick_index">
+                            <div class="o_apt_tick" t-att-style="'left:' + (tick.position * 100) + '%'">
+                                <div class="o_apt_tick_mark"/>
+                                <div class="o_apt_tick_label" t-esc="tick.label"/>
+                            </div>
+                        </t>
+                    </div>
+
+                    <div class="o_apt_lanes">
+                        <t t-foreach="state.data.lanes" t-as="lane" t-key="lane.product_id">
+                            <div class="o_apt_lane">
+                                <div class="o_apt_lane_label">
+                                    <span class="o_apt_swatch" t-att-style="'background:' + laneColor(lane)"/>
+                                    <div>
+                                        <div class="fw-semibold" t-esc="lane.product_name"/>
+                                        <div class="text-muted small">
+                                            <t t-esc="lane.product_code"/>
+                                            · tot. <t t-esc="lane.total_qty"/>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="o_apt_lane_track">
+                                    <div class="o_apt_lane_baseline"/>
+                                    <t t-foreach="eventsForLane(lane)" t-as="ev" t-key="ev.id">
+                                        <button type="button"
+                                                class="o_apt_marker"
+                                                t-att-class="{'o_apt_marker_selected': state.selectedEventId === ev.id}"
+                                                t-att-style="markerStyle(ev)"
+                                                t-att-data-event-id="ev.id"
+                                                t-att-title="ev.date + ' — qty ' + ev.quantity"
+                                                t-on-click="onSelectEvent">
+                                            <span t-esc="ev.quantity"/>
+                                        </button>
+                                    </t>
+                                </div>
+                            </div>
+                        </t>
+                    </div>
+
+                    <t t-if="selectedEvent">
+                        <div class="o_apt_detail card mt-4 shadow-sm">
+                            <div class="card-body">
+                                <h5 class="card-title mb-3" t-esc="selectedEvent.product_name"/>
+                                <div class="row g-2">
+                                    <div class="col-md-4"><strong>Data</strong><div t-esc="selectedEvent.date"/></div>
+                                    <div class="col-md-4"><strong>Quantità</strong>
+                                        <div>
+                                            <t t-esc="selectedEvent.quantity"/>
+                                            <t t-esc="selectedEvent.uom"/>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4"><strong>Stato</strong><div t-esc="selectedEvent.state"/></div>
+                                    <div class="col-md-6"><strong>Attrezzatura</strong>
+                                        <div>
+                                            <t t-esc="selectedEvent.hierarchy_code"/>
+                                            <t t-if="selectedEvent.hierarchy_code"> — </t>
+                                            <t t-esc="selectedEvent.equipment_name"/>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6"><strong>Richiesta</strong>
+                                        <div t-esc="selectedEvent.request_name"/>
+                                    </div>
+                                    <div class="col-12" t-if="selectedEvent.note">
+                                        <strong>Note</strong>
+                                        <div t-esc="selectedEvent.note"/>
+                                    </div>
+                                </div>
+                                <div class="mt-3 d-flex gap-2">
+                                    <button class="btn btn-primary btn-sm" t-on-click="openSpare">
+                                        Apri ricambio
+                                    </button>
+                                    <button class="btn btn-secondary btn-sm" t-on-click="openRequest">
+                                        Apri richiesta
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </t>
+            </div>
+        </div>
+    </t>
+</templates>

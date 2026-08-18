@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="eq_demo_company" model="maintenance.equipment">
+        <field name="name">Azienda Demo</field>
+        <field name="hierarchy_level">0</field>
+        <field name="hierarchy_code">DEMO-0</field>
+    </record>
+    <record id="eq_demo_plant" model="maintenance.equipment">
+        <field name="name">Stabilimento Demo Nord</field>
+        <field name="hierarchy_level">1</field>
+        <field name="hierarchy_code">DEMO-1</field>
+        <field name="parent_id" ref="eq_demo_company"/>
+    </record>
+    <record id="eq_demo_area" model="maintenance.equipment">
+        <field name="name">Area Produzione</field>
+        <field name="hierarchy_level">2</field>
+        <field name="hierarchy_code">DEMO-2</field>
+        <field name="parent_id" ref="eq_demo_plant"/>
+    </record>
+    <record id="eq_demo_line" model="maintenance.equipment">
+        <field name="name">Linea produzione 01</field>
+        <field name="hierarchy_level">3</field>
+        <field name="hierarchy_code">DEMO-3-L01</field>
+        <field name="parent_id" ref="eq_demo_area"/>
+    </record>
+    <record id="eq_demo_unit" model="maintenance.equipment">
+        <field name="name">Unita processo A</field>
+        <field name="hierarchy_level">4</field>
+        <field name="hierarchy_code">DEMO-4-UA</field>
+        <field name="parent_id" ref="eq_demo_line"/>
+    </record>
+    <record id="eq_demo_part" model="maintenance.equipment">
+        <field name="name">Gruppo motore-riduttore</field>
+        <field name="hierarchy_level">5</field>
+        <field name="hierarchy_code">DEMO-5-MOT</field>
+        <field name="parent_id" ref="eq_demo_unit"/>
+    </record>
+    <record id="eq_demo_spare" model="maintenance.equipment">
+        <field name="name">Cuscinetto dimostrativo</field>
+        <field name="hierarchy_level">6</field>
+        <field name="hierarchy_code">DEMO-6-CUSC</field>
+        <field name="parent_id" ref="eq_demo_part"/>
+    </record>
+    <record id="eq_demo_compressor" model="maintenance.equipment">
+        <field name="name">Centrale aria compressa</field>
+        <field name="hierarchy_level">3</field>
+        <field name="hierarchy_code">DEMO-3-AIR</field>
+        <field name="parent_id" ref="eq_demo_area"/>
+    </record>
+</odoo>

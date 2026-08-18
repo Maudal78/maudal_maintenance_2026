@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_equipment_qr_labels" model="ir.actions.report">
+        <field name="name">Etichette QR attrezzature</field>
+        <field name="model">maintenance.equipment</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">maudal_maintenance_industry.report_equipment_qr_labels</field>
+        <field name="report_file">maudal_maintenance_industry.report_equipment_qr_labels</field>
+        <field name="print_report_name">'Etichette_QR'</field>
+        <field name="binding_model_id" ref="maintenance.model_maintenance_equipment"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_equipment_qr_labels">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-set="lw" t-value="doc.label_width_mm or 70.0"/>
+                <t t-set="lh" t-value="doc.label_height_mm or 40.0"/>
+                <t t-set="lm" t-value="doc.label_margin_mm or 2.0"/>
+                <t t-set="pos" t-value="doc.label_print_position or 'center'"/>
+                <div class="page" t-att-style="'width:%smm;height:%smm;padding:%smm;page-break-after:always;box-sizing:border-box;' % (lw, lh, lm)">
+                    <div t-att-style="'text-align:%s;' % ('center' if pos == 'center' else 'left')">
+                        <!-- Preferisci SVG composito (QR + nome univoco + descrizione) -->
+                        <img t-if="doc.qr_code_svg_data"
+                             t-att-src="doc.qr_code_svg_data"
+                             t-att-style="'max-width:100%%;max-height:%smm;' % (lh - 6)"/>
+                        <t t-else="">
+                            <img t-if="doc.label_qr_image"
+                                 t-att-src="'/web/image/maintenance.equipment/%s/label_qr_image' % doc.id"
+                                 t-att-style="'max-width:100%%;max-height:%smm;' % (lh - 12)"/>
+                            <img t-elif="doc.qr_code"
+                                 t-att-src="'/web/image/maintenance.equipment/%s/qr_code' % doc.id"
+                                 style="max-width:55%;max-height:55%;"/>
+                            <div style="font-size:9pt;margin-top:2mm;text-align:left;">
+                                <strong t-esc="doc.unique_code or doc.hierarchy_code or ''"/>
+                                <div t-esc="doc.name or ''"/>
+                                <div style="font-size:8pt;color:#444;"
+                                     t-esc="doc.qr_display_name or ''"/>
+                            </div>
+                        </t>
+                        <div style="font-size:7pt;color:#666;margin-top:1mm;">
+                            Scansiona → nuova richiesta lavoro sull'asset
+                        </div>
+                    </div>
+                </div>
+            </t>
+        </t>
+    </template>
+</odoo>

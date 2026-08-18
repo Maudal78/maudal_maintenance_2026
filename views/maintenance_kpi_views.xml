@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_maintenance_kpi_week_list" model="ir.ui.view">
+        <field name="name">maintenance.kpi.week.list</field>
+        <field name="model">maintenance.kpi.week</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="week_start"/>
+                <field name="week_end"/>
+                <field name="total_requests"/>
+                <field name="note"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_maintenance_kpi_week_form" model="ir.ui.view">
+        <field name="name">maintenance.kpi.week.form</field>
+        <field name="model">maintenance.kpi.week</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_snapshot_current_week" type="object"
+                            string="Aggiorna settimana corrente" class="btn-primary"/>
+                    <button name="action_rebuild_history" type="object"
+                            string="Ricostruisci storico KPI"
+                            confirm="Ricrea tutti gli snapshot settimanali dalle richieste esistenti?"/>
+                </header>
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="week_start"/>
+                        <field name="week_end"/>
+                        <field name="total_requests"/>
+                        <field name="note"/>
+                    </group>
+                    <field name="line_ids">
+                        <list>
+                            <field name="work_type"/>
+                            <field name="quantity"/>
+                            <field name="ratio"/>
+                            <field name="color_hex" widget="color"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_maintenance_kpi_week_line_list" model="ir.ui.view">
+        <field name="name">maintenance.kpi.week.line.list</field>
+        <field name="model">maintenance.kpi.week.line</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="color_hex" widget="color" string=" " width="40px"/>
+                <field name="week_name"/>
+                <field name="week_end"/>
+                <field name="work_type"
+                         decoration-danger="work_type == 'corrective'"
+                         decoration-warning="work_type in ('legal', 'security')"
+                         decoration-success="work_type == 'preventive'"
+                         decoration-info="work_type in ('improvement', 'new_plant')"/>
+                <field name="quantity" sum="Totale"/>
+                <field name="ratio"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_maintenance_kpi_week_line_graph" model="ir.ui.view">
+        <field name="name">maintenance.kpi.week.line.graph</field>
+        <field name="model">maintenance.kpi.week.line</field>
+        <field name="arch" type="xml">
+            <graph string="KPI tipologie / settimana" type="bar" stacked="1" order="ASC">
+                <field name="week_name"/>
+                <field name="work_type"/>
+                <field name="quantity" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_maintenance_kpi_week_line_pivot" model="ir.ui.view">
+        <field name="name">maintenance.kpi.week.line.pivot</field>
+        <field name="model">maintenance.kpi.week.line</field>
+        <field name="arch" type="xml">
+            <pivot string="KPI tipologie">
+                <field name="week_name" type="row"/>
+                <field name="work_type" type="col"/>
+                <field name="quantity" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="action_maintenance_kpi_typology" model="ir.actions.act_window">
+        <field name="name">KPI Tipologie / Settimana</field>
+        <field name="res_model">maintenance.kpi.week.line</field>
+        <field name="view_mode">graph,pivot,list</field>
+        <field name="context">{}</field>
+    </record>
+
+    <record id="action_maintenance_kpi_week" model="ir.actions.act_window">
+        <field name="name">Snapshot KPI settimane</field>
+        <field name="res_model">maintenance.kpi.week</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="view_maintenance_kpi_asset_cost_list" model="ir.ui.view">
+        <field name="name">maintenance.kpi.asset.cost.list</field>
+        <field name="model">maintenance.kpi.asset.cost</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0">
+                <field name="hierarchy_code"/>
+                <field name="equipment_name"/>
+                <field name="equipment_id"/>
+                <field name="spare_count"/>
+                <field name="total_cost" sum="Totale"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_maintenance_kpi_asset_cost_graph" model="ir.ui.view">
+        <field name="name">maintenance.kpi.asset.cost.graph</field>
+        <field name="model">maintenance.kpi.asset.cost</field>
+        <field name="arch" type="xml">
+            <graph type="bar">
+                <field name="equipment_name"/>
+                <field name="total_cost" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="action_maintenance_kpi_asset_cost" model="ir.actions.act_window">
+        <field name="name">KPI Spese ricambi / Macchinario</field>
+        <field name="res_model">maintenance.kpi.asset.cost</field>
+        <field name="view_mode">graph,list</field>
+    </record>
+
+    <record id="action_maintenance_kpi_refresh" model="ir.actions.server">
+        <field name="name">Aggiorna KPI</field>
+        <field name="model_id" ref="model_maintenance_kpi_week"/>
+        <field name="state">code</field>
+        <field name="code">model.action_snapshot_current_week()</field>
+    </record>
+</odoo>

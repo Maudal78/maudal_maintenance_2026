@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="user_demo_manager" model="res.users">
+        <field name="name">Demo Manager</field>
+        <field name="login">demo.manager</field>
+        <field name="email">demo.manager@demo.maudal.local</field>
+        <field name="password">password</field>
+        <field name="group_ids" eval="[(4, ref('base.group_user')), (4, ref('maintenance.group_equipment_manager'))]"/>
+    </record>
+    <record id="user_demo_tecnico" model="res.users">
+        <field name="name">Demo Tecnico</field>
+        <field name="login">demo.tecnico</field>
+        <field name="email">demo.tecnico@demo.maudal.local</field>
+        <field name="password">password</field>
+        <field name="group_ids" eval="[(4, ref('base.group_user')), (4, ref('maintenance.group_equipment_manager'))]"/>
+    </record>
+    <record id="user_demo_pianificatore" model="res.users">
+        <field name="name">Demo Pianificatore</field>
+        <field name="login">demo.pianificatore</field>
+        <field name="email">demo.pianificatore@demo.maudal.local</field>
+        <field name="password">password</field>
+        <field name="group_ids" eval="[(4, ref('base.group_user')), (4, ref('maintenance.group_equipment_manager'))]"/>
+    </record>
+    <record id="user_demo_magazzino" model="res.users">
+        <field name="name">Demo Magazzino</field>
+        <field name="login">demo.magazzino</field>
+        <field name="email">demo.magazzino@demo.maudal.local</field>
+        <field name="password">password</field>
+        <field name="group_ids" eval="[(4, ref('base.group_user')), (4, ref('maintenance.group_equipment_manager'))]"/>
+    </record>
+
+    <record id="config_spare_notify_default" model="ir.config_parameter">
+        <field name="key">maudal_maintenance_industry.spare_notify_user_ids</field>
+        <field name="value">[]</field>
+    </record>
+    <record id="config_weekly_report_default" model="ir.config_parameter">
+        <field name="key">maudal_maintenance_industry.weekly_report_user_ids</field>
+        <field name="value">[]</field>
+    </record>
+    <record id="config_notify_spare_on" model="ir.config_parameter">
+        <field name="key">maudal_maintenance_industry.notify_spare_consume</field>
+        <field name="value">True</field>
+    </record>
+</odoo>

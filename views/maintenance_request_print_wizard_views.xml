@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_maintenance_request_print_wizard_form" model="ir.ui.view">
+        <field name="name">maintenance.request.print.wizard.form</field>
+        <field name="model">maintenance.request.print.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Stampa assegnazione lavori">
+                <group>
+                    <group string="Periodo">
+                        <field name="period_mode" widget="radio" options="{'horizontal': true}"/>
+                        <field name="date_ref"/>
+                        <field name="date_from" readonly="1"/>
+                        <field name="date_to" readonly="1"/>
+                        <field name="period_label" readonly="1"/>
+                        <field name="request_count" readonly="1"/>
+                    </group>
+                    <group string="Filtri">
+                        <field name="user_id"/>
+                        <field name="maintenance_team_id"/>
+                        <field name="work_type"/>
+                        <field name="work_state"/>
+                        <field name="include_closed"/>
+                        <field name="include_unscheduled"/>
+                    </group>
+                </group>
+                <footer>
+                    <button name="action_print" type="object" string="Stampa PDF"
+                            class="btn-primary" icon="fa-print"/>
+                    <button string="Annulla" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_maintenance_request_print_wizard" model="ir.actions.act_window">
+        <field name="name">Stampa assegnazione (giorno / settimana)</field>
+        <field name="res_model">maintenance.request.print.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="context">{'default_period_mode': 'day'}</field>
+    </record>
+
+    <record id="action_maintenance_request_print_wizard_week" model="ir.actions.act_window">
+        <field name="name">Stampa assegnazione settimanale</field>
+        <field name="res_model">maintenance.request.print.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="context">{'default_period_mode': 'week'}</field>
+    </record>
+
+</odoo>

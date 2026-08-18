@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_maintenance_plan_list" model="ir.ui.view">
+        <field name="name">maintenance.plan.list</field>
+        <field name="model">maintenance.plan</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="equipment_id"/>
+                <field name="work_type"/>
+                <field name="interval_number"/>
+                <field name="interval_unit"/>
+                <field name="generation_mode"/>
+                <field name="duration_hours"/>
+                <field name="date_start"/>
+                <field name="next_schedule_date"/>
+                <field name="request_count"/>
+                <field name="state" widget="badge"
+                         decoration-info="state == 'draft'"
+                         decoration-success="state == 'running'"
+                         decoration-muted="state == 'done'"
+                         decoration-danger="state == 'cancelled'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_maintenance_plan_form" model="ir.ui.view">
+        <field name="name">maintenance.plan.form</field>
+        <field name="model">maintenance.plan</field>
+        <field name="arch" type="xml">
+            <form string="Piano di manutenzione">
+                <header>
+                    <button name="action_activate" type="object" string="Attiva piano"
+                            class="btn-primary" invisible="state != 'draft'"
+                            confirm="Attivare il piano? Verranno create le richieste secondo la modalità scelta."/>
+                    <button name="action_generate_next_now" type="object"
+                            string="Genera prossima ora"
+                            invisible="state != 'running' or generation_mode != 'on_close'"/>
+                    <button name="action_cancel" type="object" string="Annulla"
+                            invisible="state in ('cancelled', 'done')"/>
+                    <button name="action_reset_draft" type="object" string="Riporta in bozza"
+                            invisible="state == 'draft'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,running,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_requests" type="object" class="oe_stat_button" icon="fa-calendar">
+                            <field name="request_count" widget="statinfo" string="Richieste"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="es. Controllo mensile unita processo"/></h1>
+                    </div>
+                    <group>
+                        <group string="Asset e tipologia">
+                            <field name="equipment_id"/>
+                            <field name="work_type"/>
+                            <field name="user_id"/>
+                            <field name="maintenance_team_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group string="Frequenza e durata">
+                            <label for="interval_number" string="Si ripete ogni"/>
+                            <div class="o_row">
+                                <field name="interval_number" class="oe_inline"/>
+                                <field name="interval_unit" class="oe_inline"/>
+                            </div>
+                            <field name="duration_hours"/>
+                            <field name="date_start"/>
+                            <field name="next_schedule_date" invisible="state == 'draft'"/>
+                        </group>
+                    </group>
+                    <group string="Generazione richieste">
+                        <field name="generation_mode" widget="radio"/>
+                        <field name="occurrences" invisible="generation_mode != 'bulk'"/>
+                        <field name="date_limit" invisible="generation_mode != 'bulk'"/>
+                    </group>
+                    <notebook>
+                        <page string="Descrizione" name="description">
+                            <field name="description" placeholder="Istruzioni intervento…"/>
+                        </page>
+                        <page string="Richieste generate" name="requests">
+                            <field name="request_ids">
+                                <list>
+                                    <field name="icon_html" string=" " width="40px"/>
+                                    <field name="name"/>
+                                    <field name="schedule_date"/>
+                                    <field name="schedule_end"/>
+                                    <field name="work_state"/>
+                                    <field name="work_type"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_maintenance_plan_search" model="ir.ui.view">
+        <field name="name">maintenance.plan.search</field>
+        <field name="model">maintenance.plan</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="equipment_id"/>
+                <filter name="running" string="Attivi" domain="[('state', '=', 'running')]"/>
+                <filter name="draft" string="Bozza" domain="[('state', '=', 'draft')]"/>
+                <filter name="bulk" string="Generazione bulk" domain="[('generation_mode', '=', 'bulk')]"/>
+                <filter name="on_close" string="Alla chiusura" domain="[('generation_mode', '=', 'on_close')]"/>
+                <group>
+                    <filter name="group_equipment" string="Asset" context="{'group_by': 'equipment_id'}"/>
+                    <filter name="group_mode" string="Modalità" context="{'group_by': 'generation_mode'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_maintenance_plan" model="ir.actions.act_window">
+        <field name="name">Piani di manutenzione</field>
+        <field name="res_model">maintenance.plan</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Crea un piano di manutenzione programmata
+            </p>
+            <p>
+                Imposta frequenza, durata e se creare le richieste tutte subito a calendario
+                oppure solo la successiva alla chiusura della precedente.
+                Le richieste da piano mostrano l'icona chiave inglese + martello.
+            </p>
+        </field>
+    </record>
+</odoo>

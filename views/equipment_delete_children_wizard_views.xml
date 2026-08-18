@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_equipment_delete_children_wizard_form" model="ir.ui.view">
+        <field name="name">equipment.delete.children.wizard.form</field>
+        <field name="model">equipment.delete.children.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Elimina figli e sotto-figli">
+                <div class="alert alert-danger" role="alert">
+                    <strong>Attenzione:</strong> verranno eliminati in modo permanente
+                    tutti i figli e i sotto-figli di questa attrezzatura
+                    (organi, particolari, ricambi). L'operazione non è annullabile.
+                </div>
+                <group>
+                    <group>
+                        <field name="equipment_id"/>
+                        <field name="equipment_name" invisible="1"/>
+                        <field name="descendant_count"/>
+                    </group>
+                    <group string="Conferma operatore">
+                        <field name="operator_name" placeholder="Nome e cognome"/>
+                        <field name="execution_date"/>
+                        <field name="confirm_equipment_name"
+                               placeholder="Digita il nome dell'attrezzatura"/>
+                    </group>
+                </group>
+                <footer>
+                    <button name="action_confirm_delete" type="object"
+                            string="Elimina definitivamente"
+                            class="btn-danger"
+                            confirm="Confermi l'eliminazione di tutti i figli e sotto-figli?"/>
+                    <button string="Annulla" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

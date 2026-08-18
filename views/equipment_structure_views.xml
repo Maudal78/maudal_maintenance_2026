@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_equipment_structure_template_tree" model="ir.ui.view">
+        <field name="name">equipment.structure.template.list</field>
+        <field name="model">equipment.structure.template</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence" widget="handle"/>
+                <field name="code"/>
+                <field name="name"/>
+                <field name="industry"/>
+                <field name="hierarchy_level"/>
+                <field name="line_count"/>
+                <field name="is_standard"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_equipment_structure_template_form" model="ir.ui.view">
+        <field name="name">equipment.structure.template.form</field>
+        <field name="model">equipment.structure.template</field>
+        <field name="arch" type="xml">
+            <form string="Struttura WBS">
+                <header>
+                    <button name="action_create_under_equipment" type="object"
+                            string="Crea sotto attrezzatura" class="btn-secondary"/>
+                    <button name="action_apply_to_category" type="object"
+                            string="Applica a categoria" class="btn-secondary"/>
+                    <button name="action_create_new_asset" type="object"
+                            string="Crea nuovo asset da template" class="btn-primary"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="Nome struttura"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="code"/>
+                            <field name="industry"/>
+                            <field name="hierarchy_level"/>
+                        </group>
+                        <group>
+                            <field name="sequence"/>
+                            <field name="is_standard" readonly="1"/>
+                            <field name="line_count"/>
+                            <field name="active"/>
+                        </group>
+                    </group>
+                    <field name="description"/>
+                    <notebook>
+                        <page string="Nodi WBS" name="lines">
+                            <field name="line_ids">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="parent_id"/>
+                                    <field name="name"/>
+                                    <field name="hierarchy_level"/>
+                                    <field name="suggested_category_id"/>
+                                    <field name="code_suffix"/>
+                                    <field name="note"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_equipment_structure_template_search" model="ir.ui.view">
+        <field name="name">equipment.structure.template.search</field>
+        <field name="model">equipment.structure.template</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="code"/>
+                <filter string="Produzione" name="f_ext" domain="[('industry','=','extrusion')]"/>
+                <filter string="Ribobinatura" name="f_rew" domain="[('industry','=','rewinding')]"/>
+                <filter string="Confezionamento" name="f_pkg" domain="[('industry','=','packaging')]"/>
+                <filter string="Logistica / Flotte" name="f_log" domain="[('industry','=','logistics')]"/>
+                <filter string="Qualita" name="f_qua" domain="[('industry','=','quality')]"/>
+                <filter string="Officina" name="f_ws" domain="[('industry','=','workshop')]"/>
+                <filter string="Stabilimenti" name="f_fac" domain="[('industry','=','facility')]"/>
+                <filter string="Utilities" name="f_util" domain="[('industry','=','utilities')]"/>
+                <group>
+                    <filter string="Settore" name="g_ind" context="{'group_by': 'industry'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_equipment_structure_template" model="ir.actions.act_window">
+        <field name="name">Catalogo strutture WBS</field>
+        <field name="res_model">equipment.structure.template</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="action_load_standard_wbs_catalog" model="ir.actions.server">
+        <field name="name">Carica cataloghi industria standard</field>
+        <field name="model_id" ref="model_equipment_structure_template"/>
+        <field name="state">code</field>
+        <field name="code">
+action = env['equipment.structure.template'].action_load_standard_catalog()
+        </field>
+    </record>
+
+    <record id="view_equipment_structure_apply_wizard_form" model="ir.ui.view">
+        <field name="name">equipment.structure.apply.wizard.form</field>
+        <field name="model">equipment.structure.apply.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Applica struttura WBS">
+                <group>
+                    <field name="template_id"/>
+                    <field name="mode" widget="radio"/>
+                    <field name="parent_equipment_id" invisible="mode != 'equipment'"
+                           required="mode == 'equipment'"/>
+                    <field name="category_id" invisible="mode != 'category'"
+                           required="mode == 'category'"/>
+                    <field name="new_name" invisible="mode != 'new_asset'"/>
+                    <field name="new_category_id" invisible="mode != 'new_asset'"/>
+                    <field name="company_id" invisible="mode != 'new_asset'"/>
+                </group>
+                <footer>
+                    <button name="action_apply" type="object" string="Crea / Applica"
+                            class="btn-primary"/>
+                    <button string="Annulla" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_equipment_structure_apply_wizard" model="ir.actions.act_window">
+        <field name="name">Crea asset da struttura WBS</field>
+        <field name="res_model">equipment.structure.apply.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="menu_equipment_structure_root"
+              name="Strutture WBS"
+              parent="maintenance.menu_maintenance_title"
+              sequence="3"/>
+
+    <menuitem id="menu_equipment_structure_template"
+              name="Catalogo strutture"
+              parent="menu_equipment_structure_root"
+              action="action_equipment_structure_template"
+              sequence="1"/>
+
+    <menuitem id="menu_equipment_structure_apply"
+              name="Crea da template"
+              parent="menu_equipment_structure_root"
+              action="action_equipment_structure_apply_wizard"
+              sequence="2"/>
+
+    <menuitem id="menu_load_standard_wbs"
+              name="Carica cataloghi standard"
+              parent="menu_equipment_structure_root"
+              action="action_load_standard_wbs_catalog"
+              sequence="90"/>
+
+</odoo>

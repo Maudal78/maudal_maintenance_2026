@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_equipment_import_wizard_form" model="ir.ui.view">
+        <field name="name">equipment.import.wizard.form</field>
+        <field name="model">equipment.import.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Importa Gerarchia Asset">
+                <group invisible="state == 'done'">
+                    <group string="File">
+                        <field name="data_file" filename="filename"/>
+                        <field name="filename" invisible="1"/>
+                        <field name="delimiter"/>
+                        <field name="has_header"/>
+                    </group>
+                    <group string="Opzioni">
+                        <field name="level_map_mode"/>
+                        <field name="merge_categories"/>
+                        <field name="clean_name_prefix"/>
+                        <field name="update_existing"/>
+                        <field name="use_existing_parents"/>
+                        <field name="strict_parent_level"/>
+                    </group>
+                </group>
+
+                <group invisible="state != 'done'" string="Risultato">
+                    <group>
+                        <field name="created_count"/>
+                        <field name="updated_count"/>
+                        <field name="skipped_count"/>
+                    </group>
+                </group>
+
+                <group string="Formato file" invisible="state == 'done'">
+                    <div colspan="2" class="text-muted">
+                        Supportato Industry / WBS:
+                        <strong>ID Asset</strong>, <strong>Nome attrezzatura</strong>,
+                        <strong>Categoria attrezzatura</strong>,
+                        <strong>ID Asset Padre</strong>, <strong>Livello</strong>.
+                        <br/>
+                        Mappa Industry: L0/L1 invariati; Facility→Area (L2);
+                        linee/presse→Asset (L3); figli→Organo (L4).
+                        Formati: CSV o Excel (.xlsx).
+                    </div>
+                </group>
+
+                <field name="state" invisible="1"/>
+                <field name="log_text" invisible="state != 'done'"
+                       widget="text" readonly="1"/>
+
+                <notebook invisible="not line_ids">
+                    <page string="Anteprima / Log righe">
+                        <field name="line_ids" readonly="1">
+                            <list decoration-danger="status == 'error'"
+                                  decoration-warning="status == 'warning'"
+                                  decoration-success="status in ('ok', 'created', 'updated')">
+                                <field name="row_number"/>
+                                <field name="hierarchy_code"/>
+                                <field name="name"/>
+                                <field name="hierarchy_level"/>
+                                <field name="parent_code"/>
+                                <field name="category_name"/>
+                                <field name="status"/>
+                                <field name="message"/>
+                            </list>
+                        </field>
+                    </page>
+                </notebook>
+
+                <footer>
+                    <button name="action_download_template" type="object"
+                            string="Scarica modello CSV" class="btn-link"
+                            invisible="state == 'done'"/>
+                    <button name="action_preview" type="object"
+                            string="Anteprima" class="btn-secondary"
+                            invisible="state == 'done'"/>
+                    <button name="action_import" type="object"
+                            string="Importa" class="btn-primary"
+                            invisible="state == 'done'"/>
+                    <button name="action_open_hierarchy" type="object"
+                            string="Apri Gerarchia" class="btn-primary"
+                            invisible="state != 'done'"/>
+                    <button string="Chiudi" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_equipment_import_wizard" model="ir.actions.act_window">
+        <field name="name">Importa Gerarchia Asset</field>
+        <field name="res_model">equipment.import.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="menu_equipment_import_wizard"
+              name="Importa Gerarchia"
+              parent="maintenance.menu_maintenance_title"
+              action="action_equipment_import_wizard"
+              sequence="8"/>
+
+</odoo>

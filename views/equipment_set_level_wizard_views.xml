@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_equipment_set_level_wizard_form" model="ir.ui.view">
+        <field name="name">equipment.set.level.wizard.form</field>
+        <field name="model">equipment.set.level.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Imposta livello">
+                <group>
+                    <field name="selection_count"/>
+                    <field name="hierarchy_level" widget="radio"/>
+                    <field name="also_ensure_stock"
+                           invisible="hierarchy_level != '6'"/>
+                    <field name="equipment_ids" widget="many2many_tags" readonly="1"/>
+                </group>
+                <footer>
+                    <button name="action_apply" type="object"
+                            string="Imposta livello" class="btn-primary"
+                            confirm="Confermi di impostare il livello sulle attrezzature selezionate?"/>
+                    <button string="Annulla" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_equipment_set_level_wizard" model="ir.actions.act_window">
+        <field name="name">Imposta livello ai selezionati</field>
+        <field name="res_model">equipment.set.level.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="binding_model_id" ref="maintenance.model_maintenance_equipment"/>
+        <field name="binding_view_types">list</field>
+    </record>
+</odoo>

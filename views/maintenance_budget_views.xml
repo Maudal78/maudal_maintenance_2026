@@ -1,0 +1,550 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_maintenance_budget_year_tree" model="ir.ui.view">
+        <field name="name">maintenance.budget.year.list</field>
+        <field name="model">maintenance.budget.year</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="year"/>
+                <field name="name"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'draft'"
+                       decoration-warning="state == 'approved'"
+                       decoration-success="state == 'open'"
+                       decoration-muted="state == 'closed'"/>
+                <field name="amount_planned_total" sum="Totale"/>
+                <field name="amount_lines" sum="Linee"/>
+                <field name="amount_transferred" sum="Trasferito"/>
+                <field name="amount_actual" sum="Consuntivo"/>
+                <field name="amount_remaining"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_maintenance_budget_year_form" model="ir.ui.view">
+        <field name="name">maintenance.budget.year.form</field>
+        <field name="model">maintenance.budget.year</field>
+        <field name="arch" type="xml">
+            <form string="Budget manutenzione">
+                <header>
+                    <button name="action_approve" type="object" string="Approva"
+                            class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_open_year" type="object" string="Apri esercizio"
+                            invisible="state != 'approved'"/>
+                    <button name="action_transfer_selected" type="object"
+                            string="Attiva lavori (→ richieste)"
+                            class="btn-primary"
+                            invisible="state not in ('approved', 'open')"/>
+                    <button name="action_open_import_wizard" type="object"
+                            string="Importa Excel bozza"
+                            invisible="state == 'closed'"/>
+                    <button name="action_align_cdc_to_wbs" type="object"
+                            string="Allinea CDC → WBS"
+                            invisible="state == 'closed'"/>
+                    <button name="action_open_propose_wizard" type="object"
+                            string="Proponi anno successivo"
+                            class="btn-secondary"
+                            invisible="state == 'closed'"/>
+                    <button name="action_sync_plafond_from_included" type="object"
+                            string="Plafond = totale filtrato"
+                            invisible="state == 'closed'"/>
+                    <button name="action_apply_inclusion_filters" type="object"
+                            string="Applica filtri"
+                            invisible="state == 'closed'"/>
+                    <button name="action_close" type="object" string="Chiudi anno"
+                            invisible="state not in ('open', 'approved')"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,approved,open,closed"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_lines" type="object" class="oe_stat_button" icon="fa-list">
+                            <field name="line_count_included" widget="statinfo" string="Incluse"/>
+                        </button>
+                        <button name="action_view_lines" type="object" class="oe_stat_button" icon="fa-list-alt">
+                            <field name="line_count" widget="statinfo" string="Tutte"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="year"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="source_year_id"/>
+                        </group>
+                        <group string="Cifre in tempo reale (filtri)">
+                            <field name="amount_planned_total"/>
+                            <field name="amount_lines"/>
+                            <field name="amount_ke_included"/>
+                            <field name="amount_excluded"/>
+                            <field name="amount_lines_all"/>
+                            <field name="amount_transferred"/>
+                            <field name="amount_actual"/>
+                            <field name="amount_remaining"/>
+                        </group>
+                    </group>
+                    <group string="Filtri redazione budget">
+                        <group string="Ricerca">
+                            <field name="filter_text" placeholder="Nome, WBS, asset…"/>
+                            <field name="filter_hide_excluded"/>
+                        </group>
+                        <group string="Azioni rapide">
+                            <div class="d-flex flex-wrap gap-1">
+                                <button name="action_select_all_classes" type="object"
+                                        string="Tutte le classi" class="btn-link"/>
+                                <button name="action_clear_all_classes" type="object"
+                                        string="Nessuna classe" class="btn-link"/>
+                                <button name="action_select_all_work_types" type="object"
+                                        string="Tutte le tipologie" class="btn-link"/>
+                                <button name="action_clear_all_work_types" type="object"
+                                        string="Nessuna tipologia" class="btn-link"/>
+                            </div>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Classe spesa (includi in redazione)">
+                            <field name="include_class_mp" widget="boolean"/>
+                            <field name="include_class_ni" widget="boolean"/>
+                            <field name="include_class_extra" widget="boolean"/>
+                            <field name="include_class_sicurezza" widget="boolean"/>
+                            <field name="include_class_ordinario" widget="boolean"/>
+                            <field name="include_class_correttiva" widget="boolean"/>
+                            <field name="include_class_other" widget="boolean"/>
+                        </group>
+                        <group string="Tipo manutenzione (includi in redazione)">
+                            <field name="include_work_corrective" widget="boolean"/>
+                            <field name="include_work_preventive" widget="boolean"/>
+                            <field name="include_work_improvement" widget="boolean"/>
+                            <field name="include_work_new_plant" widget="boolean"/>
+                            <field name="include_work_security" widget="boolean"/>
+                            <field name="include_work_legal" widget="boolean"/>
+                            <field name="include_work_empty" widget="boolean"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Lavori / progetti forecast" name="lines">
+                            <field name="line_ids" domain="[('ui_visible', '=', True)]">
+                                <list editable="bottom"
+                                      decoration-success="state == 'transferred'"
+                                      decoration-muted="state == 'cancelled' or not count_in_budget"
+                                      decoration-danger="not count_in_budget">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="count_in_budget" string="In redaz." widget="boolean"/>
+                                    <field name="ui_visible" column_invisible="1"/>
+                                    <field name="name"/>
+                                    <field name="wbs_code" optional="show"/>
+                                    <field name="wbs_path" optional="hide"/>
+                                    <field name="cdc_code" string="CDC legacy" optional="hide"/>
+                                    <field name="equipment_id"/>
+                                    <field name="hierarchy_level" optional="hide"/>
+                                    <field name="budget_type" optional="show"/>
+                                    <field name="work_type" optional="show"/>
+                                    <field name="amount_ke" optional="show" sum="k€"/>
+                                    <field name="amount_planned" sum="Previsto"/>
+                                    <field name="amount_actual" sum="Consuntivo"/>
+                                    <field name="variance" optional="show"/>
+                                    <field name="source_type" optional="show"/>
+                                    <field name="planned_date"/>
+                                    <field name="state" widget="badge"/>
+                                    <field name="request_id" optional="show"/>
+                                    <field name="maintenance_team_id" optional="hide"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Metodologia proposta" name="proposal">
+                            <field name="proposal_note"/>
+                        </page>
+                        <page string="Note" name="note">
+                            <field name="note"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_maintenance_budget_line_tree" model="ir.ui.view">
+        <field name="name">maintenance.budget.line.list</field>
+        <field name="model">maintenance.budget.line</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="year"/>
+                <field name="name"/>
+                <field name="equipment_id"/>
+                <field name="amount_planned" sum="Previsto"/>
+                <field name="amount_actual" sum="Consuntivo"/>
+                <field name="variance" sum="Scostamento"/>
+                <field name="state"/>
+                <field name="request_id"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_maintenance_budget_line_form" model="ir.ui.view">
+        <field name="name">maintenance.budget.line.form</field>
+        <field name="model">maintenance.budget.line</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_approve" type="object" string="Approva"
+                            invisible="state != 'draft'"/>
+                    <button name="action_transfer_to_request" type="object"
+                            string="Trasferisci in richiesta" class="btn-primary"
+                            invisible="state not in ('draft', 'approved')"/>
+                    <button name="action_cancel" type="object" string="Annulla"
+                            invisible="state in ('transferred', 'cancelled')"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="budget_year_id"/>
+                            <field name="year"/>
+                            <field name="name"/>
+                            <field name="wbs_code"/>
+                            <field name="wbs_path"/>
+                            <field name="cdc_code" string="CDC legacy (solo 2026)"/>
+                            <field name="equipment_id"/>
+                            <field name="maintenance_team_id"/>
+                            <field name="budget_type"/>
+                            <field name="work_type"/>
+                            <field name="count_in_budget"/>
+                            <field name="source_type"/>
+                        </group>
+                        <group>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="amount_ke"/>
+                            <field name="amount_planned"/>
+                            <field name="amount_actual"/>
+                            <field name="variance"/>
+                            <field name="planned_date"/>
+                            <field name="request_id"/>
+                            <field name="cost_interface_id"/>
+                            <field name="origin_line_id"/>
+                            <field name="request_count"/>
+                        </group>
+                    </group>
+                    <group string="Base proposta">
+                        <field name="proposal_basis" nolabel="1"/>
+                    </group>
+                    <field name="description"/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_maintenance_budget_line_pivot" model="ir.ui.view">
+        <field name="name">maintenance.budget.line.pivot</field>
+        <field name="model">maintenance.budget.line</field>
+        <field name="arch" type="xml">
+            <pivot string="Analisi budget vs consuntivo">
+                <field name="year" type="row"/>
+                <field name="equipment_id" type="row"/>
+                <field name="amount_planned" type="measure"/>
+                <field name="amount_actual" type="measure"/>
+                <field name="variance" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_maintenance_budget_line_graph" model="ir.ui.view">
+        <field name="name">maintenance.budget.line.graph</field>
+        <field name="model">maintenance.budget.line</field>
+        <field name="arch" type="xml">
+            <graph string="Forecast vs Consuntivo" type="bar" sample="1">
+                <field name="equipment_id"/>
+                <field name="amount_planned" type="measure"/>
+                <field name="amount_actual" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_maintenance_budget_line_search" model="ir.ui.view">
+        <field name="name">maintenance.budget.line.search</field>
+        <field name="model">maintenance.budget.line</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="equipment_id"/>
+                <field name="year"/>
+                <field name="wbs_code"/>
+                <field name="budget_type"/>
+                <field name="work_type"/>
+                <filter string="In redazione" name="f_in_budget" domain="[('count_in_budget','=',True)]"/>
+                <filter string="Escluse" name="f_excluded" domain="[('count_in_budget','=',False)]"/>
+                <filter string="Trasferite" name="f_transf" domain="[('state','=','transferred')]"/>
+                <filter string="Forecast aperti" name="f_open" domain="[('state','in',('draft','approved'))]"/>
+                <separator/>
+                <filter string="Classe MP" name="f_mp" domain="[('budget_type','=','MP')]"/>
+                <filter string="Classe NI" name="f_ni" domain="[('budget_type','=','NI')]"/>
+                <filter string="Classe Extra" name="f_extra" domain="[('budget_type','=','Extra')]"/>
+                <filter string="Classe Sicurezza&amp;Ambiente" name="f_sic" domain="[('budget_type','=','Sicurezza')]"/>
+                <separator/>
+                <filter string="Correttiva" name="f_corr" domain="[('work_type','=','corrective')]"/>
+                <filter string="Preventiva" name="f_prev" domain="[('work_type','=','preventive')]"/>
+                <filter string="Migliorativa" name="f_imp" domain="[('work_type','=','improvement')]"/>
+                <filter string="Nuovo Impianto" name="f_np" domain="[('work_type','=','new_plant')]"/>
+                <filter string="Sicurezza&amp;Ambiente" name="f_sec" domain="[('work_type','=','security')]"/>
+                <filter string="Controllo di Legge" name="f_legal" domain="[('work_type','=','legal')]"/>
+                <group>
+                    <filter string="Anno" name="group_year" context="{'group_by': 'year'}"/>
+                    <filter string="Asset" name="group_eq" context="{'group_by': 'equipment_id'}"/>
+                    <filter string="Classe spesa" name="group_class" context="{'group_by': 'budget_type'}"/>
+                    <filter string="Tipo manutenzione" name="group_work" context="{'group_by': 'work_type'}"/>
+                    <filter string="Stato" name="group_state" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_maintenance_budget_transfer_wizard" model="ir.ui.view">
+        <field name="name">maintenance.budget.transfer.wizard.form</field>
+        <field name="model">maintenance.budget.transfer.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Attiva lavori da budget">
+                <group>
+                    <field name="budget_year_id" readonly="1"/>
+                    <field name="line_ids" widget="many2many_tags"/>
+                </group>
+                <footer>
+                    <button name="action_confirm" type="object" string="Crea richieste e scala budget"
+                            class="btn-primary"
+                            confirm="Le linee selezionate diventeranno richieste di manutenzione e scaleranno il budget. Continuare?"/>
+                    <button string="Annulla" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_maintenance_budget_year" model="ir.actions.act_window">
+        <field name="name">Budget manutenzione</field>
+        <field name="res_model">maintenance.budget.year</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="action_maintenance_budget_line" model="ir.actions.act_window">
+        <field name="name">Linee forecast / lavori</field>
+        <field name="res_model">maintenance.budget.line</field>
+        <field name="view_mode">list,form,pivot,graph</field>
+    </record>
+
+    <record id="action_maintenance_budget_analysis" model="ir.actions.act_window">
+        <field name="name">Analisi Budget / Forecast / Consuntivo</field>
+        <field name="res_model">maintenance.budget.line</field>
+        <field name="view_mode">pivot,graph,list</field>
+        <field name="context">{'search_default_group_year': 1}</field>
+    </record>
+
+    <!-- Inherit maintenance.request -->
+    <record id="view_maintenance_request_form_budget" model="ir.ui.view">
+        <field name="name">maintenance.request.form.budget</field>
+        <field name="model">maintenance.request</field>
+        <field name="inherit_id" ref="maintenance.hr_equipment_request_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_toggle_remember_for_budget" type="object"
+                        string="Ricorda nel budget"
+                        class="btn-secondary"
+                        invisible="remember_for_budget"
+                        icon="fa-bookmark"/>
+                <button name="action_toggle_remember_for_budget" type="object"
+                        string="Togli da budget"
+                        class="btn-warning"
+                        invisible="not remember_for_budget"
+                        icon="fa-bookmark"/>
+            </xpath>
+            <xpath expr="//notebook" position="inside">
+                <page string="Budget / costi" name="budget_costs">
+                    <group>
+                        <group string="Costi intervento">
+                            <field name="currency_id" invisible="1"/>
+                            <field name="spare_part_cost" readonly="1"/>
+                            <field name="labor_cost"/>
+                            <field name="amount_planned"/>
+                            <field name="amount_actual"/>
+                        </group>
+                        <group string="Ricorda nel budget (anno successivo)">
+                            <field name="remember_for_budget"/>
+                            <field name="budget_estimate_amount"
+                                   invisible="not remember_for_budget"
+                                   required="remember_for_budget and not spare_part_cost and not labor_cost and not amount_actual and not amount_planned"/>
+                            <field name="budget_carry_amount" readonly="1"
+                                   invisible="not remember_for_budget"/>
+                            <field name="budget_next_year_id" readonly="1"
+                                   invisible="not remember_for_budget"/>
+                            <field name="budget_next_line_id" readonly="1"
+                                   invisible="not remember_for_budget"/>
+                            <div invisible="not remember_for_budget" class="mt-1">
+                                <button name="action_open_budget_estimate_wizard" type="object"
+                                        string="Inserisci / aggiorna stima"
+                                        class="btn-primary" icon="fa-pencil"/>
+                            </div>
+                            <field name="budget_year_id"/>
+                            <field name="budget_line_id"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_maintenance_request_list_budget_flag" model="ir.ui.view">
+        <field name="name">maintenance.request.list.budget.flag</field>
+        <field name="model">maintenance.request</field>
+        <field name="inherit_id" ref="maintenance.hr_equipment_request_view_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list/field[@name='name']" position="before">
+                <field name="remember_for_budget" string="Budget+" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_maintenance_request_budget_estimate_wizard" model="ir.ui.view">
+        <field name="name">maintenance.request.budget.estimate.wizard.form</field>
+        <field name="model">maintenance.request.budget.estimate.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Stima a budget anno successivo">
+                <group>
+                    <field name="request_id"/>
+                    <field name="currency_id" invisible="1"/>
+                    <field name="suggested_spare"/>
+                    <field name="suggested_labor"/>
+                    <field name="amount"/>
+                    <field name="note" placeholder="Motivo della stima, ipotesi, note…"/>
+                </group>
+                <footer>
+                    <button name="action_confirm" type="object" string="Salva e crea voce budget"
+                            class="btn-primary"/>
+                    <button string="Annulla" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <menuitem id="menu_maintenance_budget_root"
+              name="Budget manutenzione"
+              parent="maintenance.menu_maintenance_title"
+              sequence="4"/>
+
+    <menuitem id="menu_maintenance_budget_year"
+              name="Budget per anno"
+              parent="menu_maintenance_budget_root"
+              action="action_maintenance_budget_year"
+              sequence="1"/>
+
+    <menuitem id="menu_maintenance_budget_line"
+              name="Lavori / progetti forecast"
+              parent="menu_maintenance_budget_root"
+              action="action_maintenance_budget_line"
+              sequence="2"/>
+
+    <menuitem id="menu_maintenance_budget_analysis"
+              name="Analisi spese (pivot / grafici)"
+              parent="menu_maintenance_budget_root"
+              action="action_maintenance_budget_analysis"
+              sequence="3"/>
+
+    <record id="view_maintenance_budget_import_wizard" model="ir.ui.view">
+        <field name="name">maintenance.budget.import.wizard.form</field>
+        <field name="model">maintenance.budget.import.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Importa bozza budget">
+                <group>
+                    <group string="Destinazione">
+                        <field name="year"/>
+                        <field name="company_id" groups="base.group_multi_company"/>
+                        <field name="budget_year_id"/>
+                    </group>
+                    <group string="File">
+                        <field name="use_module_file"/>
+                        <field name="data_file" filename="filename"
+                               invisible="use_module_file"/>
+                        <field name="filename" invisible="1"/>
+                        <field name="sheet_name"/>
+                    </group>
+                </group>
+                <group string="Opzioni">
+                    <field name="only_with_amount"/>
+                    <field name="replace_existing_lines"/>
+                    <field name="create_missing_equipment"/>
+                </group>
+                <footer>
+                    <button name="action_import" type="object" string="Importa budget"
+                            class="btn-primary"/>
+                    <button string="Annulla" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_maintenance_budget_propose_wizard" model="ir.ui.view">
+        <field name="name">maintenance.budget.propose.wizard.form</field>
+        <field name="model">maintenance.budget.propose.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Proponi budget anno successivo">
+                <group>
+                    <group string="Anni">
+                        <field name="source_year_id"/>
+                        <field name="target_year"/>
+                        <field name="company_id" invisible="1"/>
+                        <field name="currency_id" invisible="1"/>
+                    </group>
+                    <group string="Riporto da budget base">
+                        <field name="carry_factor"/>
+                        <field name="include_zero_carry"/>
+                        <field name="replace_target_lines"/>
+                        <field name="min_propose_amount"/>
+                    </group>
+                </group>
+                <group string="Analisi richieste e costi (entita' / spese)">
+                    <field name="analyze_requests"/>
+                    <field name="request_lookback_years"/>
+                    <field name="request_uplift"/>
+                    <field name="analyze_costs"/>
+                    <field name="include_assets_with_activity"/>
+                </group>
+                <footer>
+                    <button name="action_propose" type="object"
+                            string="Genera proposta" class="btn-primary"/>
+                    <button string="Annulla" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_maintenance_budget_import" model="ir.actions.act_window">
+        <field name="name">Importa bozza Excel</field>
+        <field name="res_model">maintenance.budget.import.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="context">{'default_year': 2026, 'default_use_module_file': True}</field>
+    </record>
+
+    <record id="action_maintenance_budget_propose" model="ir.actions.act_window">
+        <field name="name">Proponi budget successivo</field>
+        <field name="res_model">maintenance.budget.propose.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="context">{'default_target_year': 2027}</field>
+    </record>
+
+    <menuitem id="menu_maintenance_budget_import"
+              name="Importa bozza Excel"
+              parent="menu_maintenance_budget_root"
+              action="action_maintenance_budget_import"
+              sequence="4"/>
+
+    <menuitem id="menu_maintenance_budget_propose"
+              name="Proponi anno successivo"
+              parent="menu_maintenance_budget_root"
+              action="action_maintenance_budget_propose"
+              sequence="5"/>
+
+</odoo>

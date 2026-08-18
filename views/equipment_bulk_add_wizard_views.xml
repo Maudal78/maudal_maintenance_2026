@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_equipment_bulk_add_wizard_form" model="ir.ui.view">
+        <field name="name">equipment.bulk.add.wizard.form</field>
+        <field name="model">equipment.bulk.add.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Aggiungi organi / parti in massa">
+                <group invisible="state == 'done'">
+                    <group string="Cosa creare">
+                        <field name="name" placeholder="es. Gruppo idraulico, Cuscinetto A"/>
+                        <field name="hierarchy_level"/>
+                        <field name="child_category_id"/>
+                        <field name="code_suffix"/>
+                        <field name="product_id"
+                               invisible="hierarchy_level != '6'"/>
+                    </group>
+                    <group string="Dove applicarlo">
+                        <field name="target_mode" widget="radio"/>
+                        <field name="skip_existing"/>
+                        <field name="also_update_category_structure"/>
+                    </group>
+                </group>
+
+                <group string="Livelli padre" invisible="state == 'done' or target_mode != 'level'">
+                    <group>
+                        <field name="sel_level_0"/>
+                        <field name="sel_level_1"/>
+                        <field name="sel_level_2"/>
+                        <field name="sel_level_3"/>
+                    </group>
+                    <group>
+                        <field name="sel_level_4"/>
+                        <field name="sel_level_5"/>
+                        <field name="sel_level_6"/>
+                    </group>
+                </group>
+
+                <group string="Categorie padre" invisible="state == 'done' or target_mode != 'category'">
+                    <field name="category_ids" nolabel="1" widget="many2many_tags"
+                           options="{'no_create_edit': True}"/>
+                </group>
+
+                <group invisible="state == 'done'" string="Riepilogo">
+                    <group>
+                        <field name="parent_count"/>
+                        <field name="to_create_count"/>
+                        <field name="skip_count"/>
+                    </group>
+                </group>
+
+                <group invisible="state != 'done'" string="Risultato">
+                    <field name="created_count"/>
+                    <field name="result_log" nolabel="1" colspan="2"/>
+                </group>
+
+                <notebook invisible="state == 'done' or not preview_line_ids">
+                    <page string="Anteprima padri">
+                        <field name="preview_line_ids" readonly="1">
+                            <list decoration-muted="status == 'skip'"
+                                  decoration-success="status == 'create'">
+                                <field name="parent_id"/>
+                                <field name="parent_level"/>
+                                <field name="parent_category_id"/>
+                                <field name="status"/>
+                                <field name="message"/>
+                            </list>
+                        </field>
+                    </page>
+                </notebook>
+
+                <field name="state" invisible="1"/>
+
+                <footer>
+                    <button name="action_refresh_preview" type="object"
+                            string="Anteprima" class="btn-secondary"
+                            invisible="state == 'done'"/>
+                    <button name="action_apply" type="object"
+                            string="Crea su tutti i padri selezionati"
+                            class="btn-primary"
+                            invisible="state == 'done'"
+                            confirm="Creare il nuovo elemento su tutte le attrezzature padre trovate?"/>
+                    <button name="action_open_hierarchy" type="object"
+                            string="Apri Gerarchia" class="btn-primary"
+                            invisible="state != 'done'"/>
+                    <button string="Chiudi" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_equipment_bulk_add_wizard" model="ir.actions.act_window">
+        <field name="name">Aggiungi organi / parti in massa</field>
+        <field name="res_model">equipment.bulk.add.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="menu_equipment_bulk_add"
+              name="Aggiungi in massa"
+              parent="maintenance.menu_maintenance_title"
+              action="action_equipment_bulk_add_wizard"
+              sequence="2"/>
+
+</odoo>

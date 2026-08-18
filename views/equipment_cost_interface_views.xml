@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_equipment_cost_interface_tree" model="ir.ui.view">
+        <field name="name">equipment.cost.interface.list</field>
+        <field name="model">equipment.cost.interface</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="date"/>
+                <field name="fiscal_year"/>
+                <field name="equipment_id"/>
+                <field name="equipment_code"/>
+                <field name="hierarchy_level" optional="hide"/>
+                <field name="parent_equipment_id" optional="hide"/>
+                <field name="amount_type"/>
+                <field name="amount" sum="Importo"/>
+                <field name="amount_children" sum="Figli" optional="show"/>
+                <field name="amount_total" sum="Totale rollup"/>
+                <field name="source_system"/>
+                <field name="direction"/>
+                <field name="sync_state" widget="badge"/>
+                <field name="external_id" optional="hide"/>
+                <field name="external_ref" optional="hide"/>
+                <field name="request_id" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_equipment_cost_interface_form" model="ir.ui.view">
+        <field name="name">equipment.cost.interface.form</field>
+        <field name="model">equipment.cost.interface</field>
+        <field name="arch" type="xml">
+            <form string="Interfaccia costi ERP">
+                <header>
+                    <button name="action_mark_synced" type="object" string="Segna sincronizzato"
+                            invisible="sync_state == 'synced'"/>
+                    <button name="action_recompute_rollups" type="object" string="Ricalcola rollup"/>
+                    <field name="sync_state" widget="statusbar"
+                           statusbar_visible="pending,synced,error"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group string="Asset">
+                            <field name="date"/>
+                            <field name="fiscal_year"/>
+                            <field name="equipment_id"/>
+                            <field name="equipment_code"/>
+                            <field name="hierarchy_level"/>
+                            <field name="parent_equipment_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                        <group string="Importi">
+                            <field name="amount_type"/>
+                            <field name="amount"/>
+                            <field name="amount_children"/>
+                            <field name="amount_total"/>
+                            <field name="description"/>
+                        </group>
+                    </group>
+                    <group string="Sync ERP">
+                        <group>
+                            <field name="source_system"/>
+                            <field name="direction"/>
+                            <field name="external_id"/>
+                            <field name="external_ref"/>
+                        </group>
+                        <group>
+                            <field name="synced_at"/>
+                            <field name="sync_message"/>
+                            <field name="request_id"/>
+                            <field name="budget_line_id"/>
+                            <field name="budget_year_id"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_equipment_cost_interface_pivot" model="ir.ui.view">
+        <field name="name">equipment.cost.interface.pivot</field>
+        <field name="model">equipment.cost.interface</field>
+        <field name="arch" type="xml">
+            <pivot string="Costi WBS / ERP">
+                <field name="fiscal_year" type="row"/>
+                <field name="equipment_id" type="row"/>
+                <field name="amount_type" type="col"/>
+                <field name="amount" type="measure"/>
+                <field name="amount_total" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_equipment_cost_interface_graph" model="ir.ui.view">
+        <field name="name">equipment.cost.interface.graph</field>
+        <field name="model">equipment.cost.interface</field>
+        <field name="arch" type="xml">
+            <graph string="Costi per asset" type="bar">
+                <field name="equipment_id"/>
+                <field name="amount" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_equipment_cost_interface_search" model="ir.ui.view">
+        <field name="name">equipment.cost.interface.search</field>
+        <field name="model">equipment.cost.interface</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="equipment_id"/>
+                <field name="equipment_code"/>
+                <field name="external_id"/>
+                <filter string="Da ERP" name="f_erp" domain="[('source_system','=','erp')]"/>
+                <filter string="Da Odoo" name="f_odoo" domain="[('source_system','=','odoo')]"/>
+                <filter string="Consuntivi" name="f_act" domain="[('amount_type','=','actual')]"/>
+                <filter string="Budget" name="f_bud" domain="[('amount_type','=','budget')]"/>
+                <filter string="Da sincronizzare" name="f_pend" domain="[('sync_state','=','pending')]"/>
+                <group>
+                    <filter string="Anno" name="g_year" context="{'group_by': 'fiscal_year'}"/>
+                    <filter string="Asset" name="g_eq" context="{'group_by': 'equipment_id'}"/>
+                    <filter string="Tipo" name="g_type" context="{'group_by': 'amount_type'}"/>
+                    <filter string="Origine" name="g_src" context="{'group_by': 'source_system'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_equipment_cost_interface" model="ir.actions.act_window">
+        <field name="name">Interfaccia costi ERP</field>
+        <field name="res_model">equipment.cost.interface</field>
+        <field name="view_mode">list,form,pivot,graph</field>
+    </record>
+
+    <record id="action_equipment_cost_analysis" model="ir.actions.act_window">
+        <field name="name">Analisi costi WBS / ERP</field>
+        <field name="res_model">equipment.cost.interface</field>
+        <field name="view_mode">pivot,graph,list</field>
+    </record>
+
+    <menuitem id="menu_equipment_cost_interface"
+              name="Interfaccia costi ERP"
+              parent="menu_maintenance_budget_root"
+              action="action_equipment_cost_interface"
+              sequence="10"/>
+
+    <menuitem id="menu_equipment_cost_analysis"
+              name="Analisi costi WBS (ERP)"
+              parent="menu_maintenance_budget_root"
+              action="action_equipment_cost_analysis"
+              sequence="11"/>
+
+</odoo>

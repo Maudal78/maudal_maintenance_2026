@@ -1,0 +1,291 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_maintenance_request_form_maudal" model="ir.ui.view">
+        <field name="name">maintenance.request.form.maudal</field>
+        <field name="model">maintenance.request</field>
+        <field name="inherit_id" ref="maintenance.hr_equipment_request_view_form"/>
+        <field name="arch" type="xml">
+            <!-- Header: solo stati Maudal + pulsante AI (niente stage Odoo legacy) -->
+            <xpath expr="//header/field[@name='stage_id']" position="replace">
+                <button name="action_ai_suggest" type="object"
+                        string="Suggerimenti AI (Ollama)"
+                        class="btn-primary"
+                        icon="fa-magic"/>
+                <field name="work_state" widget="statusbar"
+                         statusbar_visible="new,scheduled,done,closed"
+                         options="{'clickable': '1'}"/>
+                <field name="stage_id" invisible="1" force_save="1"/>
+            </xpath>
+            <xpath expr="//div[hasclass('oe_title')]" position="before">
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <field name="icon_html" nolabel="1"/>
+                    <field name="icon_type" invisible="1"/>
+                    <span class="text-muted" invisible="icon_type != 'plan'">Manutenzione da piano programmato</span>
+                    <span class="text-danger" invisible="icon_type != 'corrective'">Correttiva / Guasto</span>
+                </div>
+            </xpath>
+            <xpath expr="//field[@name='equipment_id']" position="after">
+                <field name="work_type"/>
+                <field name="is_planned_maintenance"/>
+                <field name="plan_id" readonly="1"/>
+                <field name="planned_duration_hours"/>
+                <field name="spare_part_cost"/>
+                <field name="work_note" placeholder="Note per assegnazione lavori…"/>
+            </xpath>
+            <xpath expr="//notebook" position="inside">
+                <page name="spare_parts" string="Ricambi">
+                    <div class="mb-2 d-flex gap-2">
+                        <button name="action_view_spare_parts" type="object"
+                                string="Gestisci ricambi" class="btn-primary" icon="fa-cubes"/>
+                        <button name="action_view_pickings" type="object"
+                                string="Prelievi stock" class="btn-secondary" icon="fa-truck"/>
+                    </div>
+                    <field name="spare_part_ids">
+                        <list editable="bottom">
+                            <field name="product_id"/>
+                            <field name="quantity"/>
+                            <field name="location_id"/>
+                            <field name="available_qty"/>
+                            <field name="unit_cost" optional="show"/>
+                            <field name="total_cost"/>
+                            <field name="notify_on_consume"/>
+                            <field name="state" widget="badge"/>
+                            <button name="action_done" type="object" string="Scarica" icon="fa-download"/>
+                        </list>
+                    </field>
+                </page>
+                <page name="ai_suggest" string="Suggerimenti AI">
+                    <group>
+                        <group string="Esecuzione">
+                            <button name="action_ai_suggest" type="object"
+                                    string="Analizza storico con Ollama"
+                                    class="btn-primary" icon="fa-magic"/>
+                            <div class="text-muted">
+                                Confronta questa richiesta con lo storico (descrizione, note,
+                                commenti, ricambi) e chiede suggerimenti a Ollama.
+                                Al termine compare un messaggio e la scheda si ricarica.
+                                La prima chiamata puo richiedere alcuni minuti (caricamento modello).
+                            </div>
+                            <field name="ai_suggestion_date" readonly="1"/>
+                            <field name="ai_suggestion_status" readonly="1"/>
+                            <field name="ai_suggestion_auto" readonly="1"/>
+                            <field name="ai_suggestion_log" readonly="1"
+                                     widget="text"
+                                     placeholder="Qui comparira il log passo-passo…"/>
+                        </group>
+                        <group string="Richieste simili usate">
+                            <field name="ai_similar_request_ids" nolabel="1" colspan="2">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="equipment_id"/>
+                                    <field name="work_type"/>
+                                    <field name="work_state"/>
+                                    <field name="schedule_date"/>
+                                </list>
+                            </field>
+                        </group>
+                    </group>
+                    <separator string="Risultato suggerimenti"/>
+                    <field name="ai_suggestion_html" nolabel="1" colspan="2"/>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_maintenance_request_list_maudal" model="ir.ui.view">
+        <field name="name">maintenance.request.list.maudal</field>
+        <field name="model">maintenance.request</field>
+        <field name="inherit_id" ref="maintenance.hr_equipment_request_view_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="attributes">
+                <attribute name="decoration-danger">work_state == 'new'</attribute>
+                <attribute name="decoration-info">work_state == 'scheduled'</attribute>
+                <attribute name="decoration-success">work_state == 'done'</attribute>
+                <attribute name="decoration-muted">work_state == 'closed'</attribute>
+                <attribute name="class">o_maudal_request_list</attribute>
+            </xpath>
+            <xpath expr="//list/field[@name='name']" position="before">
+                <field name="icon_html" string=" " widget="html" width="48px"/>
+                <field name="icon_type" column_invisible="1"/>
+                <field name="is_planned_maintenance" column_invisible="1"/>
+                <field name="work_type" optional="show"/>
+                <field name="work_state" optional="show"/>
+                <field name="plan_id" optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_maintenance_request_kanban_maudal" model="ir.ui.view">
+        <field name="name">maintenance.request.kanban.maudal</field>
+        <field name="model">maintenance.request</field>
+        <field name="inherit_id" ref="maintenance.hr_equipment_request_view_kanban"/>
+        <field name="arch" type="xml">
+            <xpath expr="//kanban" position="attributes">
+                <attribute name="default_group_by">work_state</attribute>
+            </xpath>
+            <xpath expr="//kanban" position="inside">
+                <field name="icon_html"/>
+                <field name="icon_type"/>
+                <field name="work_type"/>
+                <field name="work_state"/>
+                <field name="is_planned_maintenance"/>
+            </xpath>
+            <xpath expr="//field[@name='name']" position="before">
+                <div class="mb-1">
+                    <field name="icon_html"/>
+                </div>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_maintenance_request_form_calendar_popup" model="ir.ui.view">
+        <field name="name">maintenance.request.form.calendar.popup</field>
+        <field name="model">maintenance.request</field>
+        <field name="priority">100</field>
+        <field name="arch" type="xml">
+            <form string="Modifica richiesta">
+                <sheet>
+                    <div class="d-flex align-items-center gap-2 mb-3">
+                        <field name="icon_html" nolabel="1"/>
+                        <field name="icon_type" invisible="1"/>
+                        <field name="state_color_hex" invisible="1"/>
+                    </div>
+                    <group>
+                        <group string="Richiesta">
+                            <field name="name" string="Titolo"/>
+                            <field name="equipment_id" string="Asset / Macchinario"
+                                     options="{'no_create': True}"
+                                     required="1"/>
+                            <field name="work_type" string="Tipo manutenzione"
+                                     widget="radio"
+                                     options="{'horizontal': true}"/>
+                            <field name="work_state" string="Stato"
+                                     widget="statusbar"
+                                     statusbar_visible="new,scheduled,done,closed"
+                                     options="{'clickable': '1'}"/>
+                        </group>
+                        <group string="Pianificazione">
+                            <field name="schedule_date" string="Inizio"/>
+                            <field name="schedule_end" string="Fine"/>
+                            <field name="planned_duration_hours" string="Durata (ore)"/>
+                            <field name="user_id" string="Tecnico"/>
+                            <field name="priority" widget="priority"/>
+                            <field name="is_planned_maintenance" readonly="1"/>
+                            <field name="plan_id" readonly="1"
+                                     invisible="not plan_id"/>
+                        </group>
+                    </group>
+                    <separator string="Descrizione"/>
+                    <field name="description" nolabel="1"
+                             placeholder="Descrizione intervento, guasto…"
+                             widget="html"
+                             options="{'style-inline': true}"/>
+                    <separator string="Note operative"/>
+                    <field name="work_note" nolabel="1"
+                             placeholder="Note per assegnazione: accessi, sicurezza, vincoli…"/>
+                    <separator string="Suggerimenti AI"/>
+                    <div class="mb-2">
+                        <button name="action_ai_suggest" type="object"
+                                string="Analizza storico con Ollama"
+                                class="btn-primary" icon="fa-magic"/>
+                    </div>
+                    <field name="ai_suggestion_status" readonly="1"/>
+                    <field name="ai_suggestion_html" nolabel="1"/>
+                </sheet>
+                <footer>
+                    <button string="Salva" special="save" class="btn-primary" data-hotkey="s"/>
+                    <button string="Annulla" special="cancel" data-hotkey="z"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- Sostituisce/allinea anche il calendario nativo Manutenzione -->
+    <record id="view_maintenance_request_calendar_native_maudal" model="ir.ui.view">
+        <field name="name">maintenance.request.calendar.native.maudal</field>
+        <field name="model">maintenance.request</field>
+        <field name="inherit_id" ref="maintenance.hr_equipment_view_calendar"/>
+        <field name="arch" type="xml">
+            <xpath expr="//calendar" position="attributes">
+                <attribute name="js_class">maudal_maintenance_calendar</attribute>
+                <attribute name="color">state_color_hex</attribute>
+                <attribute name="event_open_popup">1</attribute>
+                <attribute name="quick_create">0</attribute>
+                <attribute name="form_view_id">%(maudal_maintenance_industry.view_maintenance_request_form_calendar_popup)d</attribute>
+                <attribute name="scales">day,week,month,year</attribute>
+            </xpath>
+            <xpath expr="//calendar" position="inside">
+                <field name="equipment_id"/>
+                <field name="work_state"/>
+                <field name="work_type"/>
+                <field name="description"/>
+                <field name="state_color_hex"/>
+                <field name="icon_type"/>
+                <field name="is_planned_maintenance"/>
+                <field name="planned_duration_hours"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_maintenance_request_calendar_maudal" model="ir.ui.view">
+        <field name="name">maintenance.request.calendar.maudal</field>
+        <field name="model">maintenance.request</field>
+        <field name="arch" type="xml">
+            <calendar string="Calendario richieste"
+                      js_class="maudal_maintenance_calendar"
+                      date_start="schedule_date"
+                      date_stop="schedule_end"
+                      color="state_color_hex"
+                      mode="month"
+                      scales="day,week,month,year"
+                      quick_create="0"
+                      event_open_popup="1"
+                      form_view_id="%(maudal_maintenance_industry.view_maintenance_request_form_calendar_popup)d">
+                <field name="name"/>
+                <field name="calendar_display"/>
+                <field name="equipment_id"/>
+                <field name="work_state"/>
+                <field name="work_type"/>
+                <field name="work_type_color"/>
+                <field name="description"/>
+                <field name="color"/>
+                <field name="state_color_hex"/>
+                <field name="icon_type"/>
+                <field name="is_planned_maintenance"/>
+                <field name="planned_duration_hours"/>
+                <field name="schedule_end"/>
+            </calendar>
+        </field>
+    </record>
+
+    <record id="view_maintenance_request_search_maudal_types" model="ir.ui.view">
+        <field name="name">maintenance.request.search.maudal.types</field>
+        <field name="model">maintenance.request</field>
+        <field name="inherit_id" ref="maintenance.hr_equipment_request_view_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search" position="inside">
+                <separator/>
+                <filter string="Correttiva" name="f_wt_corr" domain="[('work_type','=','corrective')]"/>
+                <filter string="Preventiva" name="f_wt_prev" domain="[('work_type','=','preventive')]"/>
+                <filter string="Migliorativa" name="f_wt_imp" domain="[('work_type','=','improvement')]"/>
+                <filter string="Nuovo Impianto" name="f_wt_ni" domain="[('work_type','=','new_plant')]"/>
+                <filter string="Sicurezza&amp;Ambiente" name="f_wt_sec" domain="[('work_type','=','security')]"/>
+                <filter string="Controllo di Legge" name="f_wt_legal" domain="[('work_type','=','legal')]"/>
+                <group>
+                    <filter string="Tipo manutenzione" name="group_work_type"
+                            context="{'group_by': 'work_type'}"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_maintenance_request_calendar" model="ir.actions.act_window">
+        <field name="name">Calendario richieste</field>
+        <field name="res_model">maintenance.request</field>
+        <field name="view_mode">calendar,list,form</field>
+        <field name="view_id" ref="view_maintenance_request_calendar_maudal"/>
+        <field name="context">{
+            'form_view_ref': 'maudal_maintenance_industry.view_maintenance_request_form_calendar_popup',
+        }</field>
+    </record>
+</odoo>

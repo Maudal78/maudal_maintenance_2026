@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="product_tmpl_cuscinetto" model="product.template">
+        <field name="name">Cuscinetto SKF 6205</field>
+        <field name="default_code">MAUDAL-SP-CUSC-6205</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="list_price">45.0</field>
+        <field name="standard_price">32.0</field>
+        <field name="uom_id" ref="uom.product_uom_unit"/>
+    </record>
+    <record id="product_tmpl_resistenza" model="product.template">
+        <field name="name">Resistenza fascia ceramica 80x40</field>
+        <field name="default_code">MAUDAL-SP-RES-8040</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="list_price">120.0</field>
+        <field name="standard_price">85.0</field>
+        <field name="uom_id" ref="uom.product_uom_unit"/>
+    </record>
+    <record id="product_tmpl_vite" model="product.template">
+        <field name="name">Vite alimentazione nitrurata</field>
+        <field name="default_code">MAUDAL-SP-VITE-EXT</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="list_price">2800.0</field>
+        <field name="standard_price">2100.0</field>
+        <field name="uom_id" ref="uom.product_uom_unit"/>
+    </record>
+    <record id="product_tmpl_elettrovalvola" model="product.template">
+        <field name="name">Elettrovalvola 24V pneumatica</field>
+        <field name="default_code">MAUDAL-SP-EV-24V</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="list_price">95.0</field>
+        <field name="standard_price">62.0</field>
+        <field name="uom_id" ref="uom.product_uom_unit"/>
+    </record>
+    <record id="product_tmpl_termocoppia" model="product.template">
+        <field name="name">Termocoppia tipo J</field>
+        <field name="default_code">MAUDAL-SP-TC-J</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="list_price">28.0</field>
+        <field name="standard_price">15.0</field>
+        <field name="uom_id" ref="uom.product_uom_unit"/>
+    </record>
+</odoo>

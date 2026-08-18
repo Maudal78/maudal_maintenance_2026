@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="action_report_equipment_card" model="ir.actions.report">
+        <field name="name">Scheda Macchina</field>
+        <field name="model">maintenance.equipment</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">maudal_maintenance_industry.report_equipment_card</field>
+        <field name="report_file">maudal_maintenance_industry.report_equipment_card</field>
+        <field name="binding_model_id" ref="maintenance.model_maintenance_equipment"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_equipment_card">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <div class="row mb-4">
+                            <div class="col-8">
+                                <h2 class="mt-0"><span t-field="doc.name"/></h2>
+                                <table class="table table-sm table-borderless">
+                                    <tr>
+                                        <td><strong>Codice Univoco</strong></td>
+                                        <td><span t-field="doc.unique_code"/></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Numero Progressivo</strong></td>
+                                        <td><span t-field="doc.progressive_code"/></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Livello</strong></td>
+                                        <td><span t-field="doc.hierarchy_level"/></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Padre</strong></td>
+                                        <td><span t-field="doc.parent_id.complete_name"/></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Percorso completo</strong></td>
+                                        <td><span t-field="doc.complete_name"/></td>
+                                    </tr>
+                                </table>
+                            </div>
+                            <div class="col-4 text-end">
+                                <img t-if="doc.qr_code"
+                                     t-att-src="image_data_uri(doc.qr_code)"
+                                     style="width:160px;height:160px;"
+                                     alt="QR Code"/>
+                            </div>
+                        </div>
+
+                        <h4>Parti / Ricambi</h4>
+                        <table class="table table-sm o_main_table">
+                            <thead>
+                                <tr>
+                                    <th>Prodotto</th>
+                                    <th>Riferimento</th>
+                                    <th>Descrizione</th>
+                                    <th class="text-end">Quantita'</th>
+                                    <th>UoM</th>
+                                    <th class="text-end">Giacenza</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="doc.part_line_ids" t-as="line">
+                                    <td><span t-field="line.product_id"/></td>
+                                    <td><span t-field="line.default_code"/></td>
+                                    <td><span t-field="line.name"/></td>
+                                    <td class="text-end"><span t-field="line.quantity"/></td>
+                                    <td><span t-field="line.product_uom_id"/></td>
+                                    <td class="text-end"><span t-field="line.qty_available"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+</odoo>

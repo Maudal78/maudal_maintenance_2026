@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="maudal_maintenance_industry.FloorPlanViewer">
+        <div class="o_maudal_floor_plan_viewer p-3 h-100 overflow-auto">
+            <div class="o_maudal_maint_banner">
+                <strong t-esc="state.plan and state.plan.name or 'Planimetria'"/>
+                <span class="ms-2 opacity-75">— clicca un macchinario per Documentazione / Richiesta lavoro</span>
+            </div>
+            <t t-if="state.loading">
+                <p>Caricamento…</p>
+            </t>
+            <t t-elif="state.error">
+                <div class="alert alert-danger" t-esc="state.error"/>
+            </t>
+            <t t-elif="state.plan">
+                <div class="o_maudal_floor_plan_canvas">
+                    <img class="o_maudal_floor_bg"
+                         t-if="state.plan.preview_image"
+                         t-att-src="'data:image/png;base64,' + state.plan.preview_image"
+                         alt="Planimetria"/>
+                    <div t-else="" class="alert alert-warning m-3">
+                        Nessuna immagine di anteprima caricata. Vai in Impostazioni planimetrie.
+                    </div>
+                    <t t-foreach="state.plan.hotspots" t-as="h" t-key="h.id">
+                        <div class="o_maudal_hotspot"
+                             t-att-style="hotspotStyle(h)"
+                             t-on-click="() => this.onHotspotClick(h)"
+                             t-att-title="h.equipment_name">
+                            <span class="o_maudal_hotspot_label" t-esc="h.name"/>
+                        </div>
+                    </t>
+                </div>
+                <p class="text-muted mt-2 small" t-if="state.plan.has_dwg">
+                    DWG archiviato (non editabile). Usa Impostazioni planimetria per scaricarlo.
+                </p>
+            </t>
+        </div>
+    </t>
+</templates>

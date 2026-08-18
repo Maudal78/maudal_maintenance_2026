@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+*.pyo
+.idea/
+.vscode/
+*.zip
+_anonymize.ps1
+_cleanup.py
+_fix_catalog.py
+_fix2.py

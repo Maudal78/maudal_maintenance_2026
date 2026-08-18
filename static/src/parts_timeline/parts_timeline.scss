@@ -1,0 +1,132 @@
+.o_asset_parts_timeline {
+    background:
+        radial-gradient(circle at 12% 8%, rgba(15, 118, 110, 0.08), transparent 42%),
+        linear-gradient(180deg, #f8fafc 0%, #eef2f7 100%);
+    min-height: 100%;
+}
+
+.o_apt_toolbar {
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(6px);
+}
+
+.o_apt_axis {
+    position: relative;
+    height: 52px;
+    margin-left: 220px;
+}
+
+.o_apt_axis_line {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 12px;
+    height: 3px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #0f766e, #1d4ed8 55%, #b45309);
+}
+
+.o_apt_tick {
+    position: absolute;
+    top: 0;
+    transform: translateX(-50%);
+    text-align: center;
+    width: 120px;
+}
+
+.o_apt_tick_mark {
+    width: 2px;
+    height: 14px;
+    margin: 0 auto;
+    background: #334155;
+}
+
+.o_apt_tick_label {
+    margin-top: 4px;
+    font-size: 11px;
+    color: #475569;
+    white-space: nowrap;
+}
+
+.o_apt_lane {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    gap: 12px;
+    align-items: center;
+    margin-bottom: 14px;
+}
+
+.o_apt_lane_label {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    padding: 8px 10px;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+}
+
+.o_apt_swatch {
+    width: 12px;
+    height: 12px;
+    border-radius: 999px;
+    margin-top: 4px;
+    flex: 0 0 auto;
+}
+
+.o_apt_lane_track {
+    position: relative;
+    height: 44px;
+    background: rgba(255, 255, 255, 0.7);
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+}
+
+.o_apt_lane_baseline {
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    top: 50%;
+    height: 2px;
+    background: #cbd5e1;
+    transform: translateY(-50%);
+}
+
+.o_apt_marker {
+    position: absolute;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    min-width: 28px;
+    height: 28px;
+    border-radius: 999px;
+    border: 2px solid #14532d;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1;
+    padding: 0 6px;
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.18);
+    cursor: pointer;
+    z-index: 2;
+}
+
+.o_apt_marker:hover,
+.o_apt_marker_selected {
+    transform: translate(-50%, -50%) scale(1.12);
+    z-index: 3;
+}
+
+.o_apt_detail {
+    border: 0;
+    border-left: 5px solid #0f766e;
+}
+
+@media (max-width: 900px) {
+    .o_apt_axis {
+        margin-left: 0;
+    }
+
+    .o_apt_lane {
+        grid-template-columns: 1fr;
+    }
+}
